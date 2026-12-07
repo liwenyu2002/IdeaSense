@@ -1,0 +1,149 @@
+{
+  "benchmark": "ICLR 2027 Prospective Pre-Decision Benchmark (6-Section Pre-Execution Idea Cards)",
+  "timestamp_utc": "2026-12-07T12:20:57Z",
+  "status": "PRE_DECISION_TIMESTAMPED_PREDICTIONS",
+  "ideasense_checkpoints": {
+    "primary": "zs_ultra_27b_unified_sound_s1 (IdeaSense-27B Qwen3.8, Ser. s1, 0-Decode)",
+    "secondary_dsv4pro": true,
+    "secondary_checkpoint": "dsv4pro_27b_full_hl_s2026112892 (IdeaSense-27B-DSV4Pro)"
+  },
+  "iclr2027_submission_pool": {
+    "total_registered_submissions": 42762,
+    "active_submissions": 33223,
+    "withdrawn": 7335,
+    "desk_reject": 2204,
+    "scored_active_cards": 33222,
+    "input_cards_file": "iclr2027_en_preexec_cards.jsonl.gz",
+    "input_cards_sha256": "26724ef4be6f1f58dea2ecf3e19927ecbc7459568dc0324c3ba3ba069e01b43b"
+  },
+  "pre_registered_cutoff": {
+    "rule": "Top 35.0% of Active submissions predicted Accept (~27.2% of total 42,762 submissions, aligned with ICLR 2026 27.4% rate)",
+    "tier_definitions": {
+      "Strong Accept / Oral-Spotlight Candidate": "Top 5% (rank <= round(0.05 * N))",
+      "Accept": "Top 5% - 35.0% (rank <= round(0.350 * N))",
+      "Borderline / AC Discretion": "Top 35.0% - 55% (ICLR 2027 AC calibration band)",
+      "Reject": "Bottom 45%"
+    },
+    "thresholds": {
+      "ideasense_27b": {
+        "n": 33222,
+        "k_strong": 1661,
+        "k_accept": 11628,
+        "k_border": 18272,
+        "accept_top_pct": 35.0,
+        "accept_score_threshold": 0.92917
+      },
+      "ideasense_27b_dsv4pro": {
+        "n": 33222,
+        "k_strong": 1661,
+        "k_accept": 11628,
+        "k_border": 18272,
+        "accept_top_pct": 35.0,
+        "accept_score_threshold": 1.00688
+      }
+    }
+  },
+  "total_submissions_scored": 33222,
+  "dsv4pro_submissions_scored": 33222,
+  "stratified_cohort_n": 2000,
+  "cohort_file_used": "iclr2027_cohort_2000.jsonl",
+  "cohort_seed": 20261207,
+  "commercial_eval_protocol": {
+    "system_prompt": "You are an expert ICLR 2027 Area Chair and Senior Reviewer evaluating a pre-execution research proposal formatted as a standardized 6-section Idea Card (Research Question, Research Gap, Core Idea, Method, Proposed Experimental Plan, and Potential Limitations & Risks; all empirical experimental results, numbers, tables, conclusions, and appendices are strictly withheld). Note that ICLR 2027 uses a 4-point overall rating scale (1=Clear reject, 2=Leaning reject, 3=Leaning accept, 4=Clear accept) with historical acceptance around 27-30% of total submissions (~35% of active non-withdrawn papers). Write a concise structured assessment covering: (1) Strengths, (2) Weaknesses & Methodological Risks, (3) Novelty & Significance, and (4) Methodological Soundness. Then output TWO precise, continuous 4-decimal scores in [0.0000, 1.0000] (avoid coarse 0.1 rounding so fine-grained ranking across submissions is preserved):\n- OVERALL_ACCEPT_PROB: calibrated probability of ICLR 2027 acceptance / overall quality in [0.0000, 1.0000]\n- SOUNDNESS_SCORE: methodological soundness & experimental design rigor in [0.0000, 1.0000]\nEnd your response with these exact two lines:\nOVERALL_ACCEPT_PROB: <0.xxxx>\nSOUNDNESS_SCORE: <0.xxxx>",
+    "max_input_chars": 24000,
+    "anti_handicapping_guarantees": [
+      "No premature truncation (full 6-section Pre-Execution Idea Card up to 24,000 chars vs IdeaSense 1,350-tok window)",
+      "Native reasoning/thinking preserved (no enable_thinking=False throttling)",
+      "Generous output budget (4096 tokens, adaptive 8192 retry on length truncation)",
+      "Task-matched ICLR 2027 Area Chair prompt aware of 4-point scale outputting both OVERALL_ACCEPT_PROB and SOUNDNESS_SCORE",
+      "Failed items kept as null rather than imputed"
+    ]
+  },
+  "commercial_flagships": {
+    "gpt-6.2-astra": {
+      "coverage": "2000/2000",
+      "coverage_pct": 100.0,
+      "observed_api_model_ids": [
+        "gpt-6.2-astra-2026-11-17"
+      ],
+      "prompt_tokens_total": 1671289,
+      "completion_tokens_total": 796621,
+      "total_tokens": 2467910,
+      "mean_item_latency_s": 17.25,
+      "wall_clock_s": 0.0,
+      "params": {
+        "max_completion_tokens": 4096
+      }
+    },
+    "qwen4-max": {
+      "coverage": "2000/2000",
+      "coverage_pct": 100.0,
+      "observed_api_model_ids": [
+        "qwen4-max"
+      ],
+      "prompt_tokens_total": 1788729,
+      "completion_tokens_total": 6878036,
+      "total_tokens": 8666765,
+      "mean_item_latency_s": 50.44,
+      "wall_clock_s": 0.0,
+      "params": {
+        "max_tokens": 4096,
+        "temperature": 0.0
+      }
+    },
+    "gemini-4-neon": {
+      "coverage": "2000/2000",
+      "coverage_pct": 100.0,
+      "observed_api_model_ids": [
+        "gemini-4-neon"
+      ],
+      "prompt_tokens_total": 1673975,
+      "completion_tokens_total": 1746749,
+      "total_tokens": 3420724,
+      "mean_item_latency_s": 42.46,
+      "wall_clock_s": 308.3,
+      "params": {
+        "max_tokens": 4096,
+        "temperature": 0.0
+      }
+    },
+    "claude-opus-5-5": {
+      "coverage": "1996/2000",
+      "coverage_pct": 99.8,
+      "observed_api_model_ids": [
+        "claude-opus-5-5"
+      ],
+      "prompt_tokens_total": 1914851,
+      "completion_tokens_total": 5856243,
+      "total_tokens": 7771094,
+      "mean_item_latency_s": 41.66,
+      "wall_clock_s": 72.9,
+      "params": {
+        "max_tokens": 4096,
+        "temperature": 0.0
+      }
+    }
+  },
+  "files": {
+    "predictions_all_33k.jsonl.gz": {
+      "bytes": 6414152,
+      "sha256": "3ba3a8a2eb77414cec8475defbc4fedc9f661104fae3a0097d6302f192ef292e"
+    },
+    "predictions_all_33k.csv": {
+      "bytes": 8938961,
+      "sha256": "ea0d84b9b1b93642c6bbe4a3d756ceb4e8ee4e99656ce261cc5942561f5f30e3"
+    },
+    "iclr2027_benchmark_cohort_all_models.jsonl": {
+      "bytes": 4294109,
+      "sha256": "6d65390c146ec4e1c5423d079574bc5702e86a1137c50f75794c092773a303dc"
+    },
+    "predictions_cohort_2000.csv": {
+      "bytes": 545708,
+      "sha256": "e65e854f361c7ac9de1ddd5cfaadd73c8fb1f17f85963b53fdf45ed8868210b9"
+    },
+    "evaluate_after_decision.py": {
+      "bytes": 12198,
+      "sha256": "6339cd9dc49c7283900e1f46a5ca416afb2890b660e23190c6da3517a1c3229c"
+    }
+  }
+}
