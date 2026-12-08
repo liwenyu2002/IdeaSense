@@ -2,6 +2,8 @@ English | [简体中文](README_ZH.md)
 
 # IdeaSense: Predicting ICLR 2027 Acceptance From Ideas Alone
 
+> **Interactive Paper Lookup**: [https://liwenyu2002.github.io/IdeaSense/](https://liwenyu2002.github.io/IdeaSense/) (search all 33,222 active submissions by OpenReview ID, paper number, or title)
+
 Can an AI predict top-conference acceptance purely from an early-stage research idea — with **all experimental results, tables, conclusions, and rebuttals removed**?
 
 **8–9 days before official ICLR 2027 decisions (Dec 16, 2026)**, we publicly sealed predictions for **all `33,222` active submissions** with SHA-256 checksums and dated GitHub releases so anyone can verify nothing changed after decision day:

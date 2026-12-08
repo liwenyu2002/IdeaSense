@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IdeaSense · ICLR 2027 Pre-Decision Paper Lookup</title>
+  <meta name="description" content="Search timestamped, SHA-256 sealed pre-decision predictions for all 33,222 active ICLR 2027 submissions (IdeaSense-27B & Gemini 4 Neon)." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-group">
+        <a href="./" class="brand">
+          <span class="brand-dot"></span>
+          <span>IdeaSense</span>
+          <span class="brand-sub">ICLR 2027</span>
+        </a>
+        <span class="seal-badge" data-i18n="sealBadge">Pre-Decision Sealed · Dec 7–8</span>
+      </div>
+      <nav class="nav-actions">
+        <a href="https://github.com/liwenyu2002/IdeaSense" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" data-i18n="repoBtn">GitHub 仓库</a>
+        <button id="langToggle" type="button" class="btn btn-outline btn-sm" aria-label="Switch Language">EN / 中文</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-wrap">
+    <!-- Hero Search Bento Card -->
+    <section class="card hero-card">
+      <div class="hero-head">
+        <h1 data-i18n="heroTitle">ICLR 2027 论文事前预测查询</h1>
+        <p class="hero-sub" data-i18n="heroSub">输入 OpenReview ID、投稿编号或标题关键词，检索放榜前封存的 33,222 篇在审投稿预测（不含实验结果）。</p>
+      </div>
+
+      <div class="search-box-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.35-4.35"></path>
+        </svg>
+        <input
+          id="searchInput"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="输入 OpenReview Forum ID（如 Dmtlofg7tK）、编号（18620）或标题关键词..."
+          data-i18n-placeholder="searchPlaceholder"
+        />
+        <button id="clearBtn" type="button" class="clear-btn hidden" title="Clear" aria-label="Clear search">✕</button>
+      </div>
+
+      <div class="controls-row">
+        <div class="control-group">
+          <label for="areaFilter" class="sr-only">Track</label>
+          <select id="areaFilter" class="select-input">
+            <option value="-1" data-i18n="allAreas">全部 21 个研究领域 (33,222)</option>
+          </select>
+
+          <label for="sortSelect" class="sr-only">Sort</label>
+          <select id="sortSelect" class="select-input">
+            <option value="match" data-i18n="sortMatch">排序：最佳匹配 / 综合</option>
+            <option value="is26" data-i18n="sortIs26">排序：IdeaSense-27B-incl2026 排名</option>
+            <option value="is25" data-i18n="sortIs25">排序：IdeaSense-27B (≤2025) 排名</option>
+            <option value="gem" data-i18n="sortGem">排序：Gemini 4 Neon 排名</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <button id="randomBtn" type="button" class="btn btn-outline btn-sm" data-i18n="randomBtn">🎲 随机看一篇</button>
+          <button id="tracksToggleBtn" type="button" class="btn btn-outline btn-sm" aria-expanded="false" data-i18n="tracksBtn">📊 21 领域分布</button>
+        </div>
+      </div>
+
+      <div class="quick-row">
+        <span class="quick-label" data-i18n="tryLabel">示例：</span>
+        <button type="button" class="chip" data-id="Dmtlofg7tK">Dmtlofg7tK · BGLT</button>
+        <button type="button" class="chip" data-id="QXtsuHbshS">QXtsuHbshS · Concept Hierarchy</button>
+        <button type="button" class="chip" data-id="0eZPOQ9T5r">0eZPOQ9T5r · GA²E</button>
+        <button type="button" class="chip" data-id="uFpDYS4TH3">uFpDYS4TH3 · BrainSeg</button>
+      </div>
+
+      <div id="loadStatus" class="load-status">
+        <div class="spinner"></div>
+        <span data-i18n="loadingText">正在加载 33,222 篇加密封存预测索引（~7 MB）...</span>
+      </div>
+    </section>
+
+    <!-- Toggleable 21-Track Distribution Drawer -->
+    <section id="tracksPanel" class="card tracks-panel hidden">
+      <div class="panel-head">
+        <div>
+          <h2 data-i18n="tracksTitle">21 个细分方向事前预测通过率一览（各模型取各自在审池前 35% 为 Accept）</h2>
+          <p class="panel-sub" data-i18n="tracksSub">点击任意一行即可筛选查看该方向的全部投稿。</p>
+        </div>
+        <button id="closeTracksBtn" type="button" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div class="table-scroll">
+        <table class="tracks-table">
+          <thead>
+            <tr>
+              <th data-i18n="thArea">研究领域 (Primary Area)</th>
+              <th class="num" data-i18n="thCount">在审篇数</th>
+              <th class="num">incl2026 Accept %</th>
+              <th class="num">IS-27B (≤2025) %</th>
+              <th class="num">DSV4Pro %</th>
+              <th class="num">Gemini 4N %</th>
+            </tr>
+          </thead>
+          <tbody id="tracksTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Selected Paper Bento Detail Card -->
+    <section id="detailPanel" class="card detail-panel hidden" aria-live="polite">
+      <div class="detail-top">
+        <div class="detail-meta-pills">
+          <span id="detailNumber" class="pill pill-slate">#—</span>
+          <a id="detailOpenReview" href="#" target="_blank" rel="noopener" class="pill pill-link">OpenReview ↗</a>
+          <button id="detailAreaPill" type="button" class="pill pill-area" title="Filter this track">—</button>
+        </div>
+        <div class="detail-actions">
+          <button id="copyLinkBtn" type="button" class="btn btn-outline btn-sm" data-i18n="copyLink">复制分享链接</button>
+          <button id="closeDetailBtn" type="button" class="btn btn-ghost btn-sm" aria-label="Close">✕</button>
+        </div>
+      </div>
+
+      <h2 id="detailTitle" class="detail-title">—</h2>
+
+      <div id="consensusStrip" class="consensus-strip"></div>
+
+      <div id="modelsGrid" class="bento-grid"></div>
+
+      <div id="cohortSection" class="cohort-section hidden"></div>
+
+      <p class="detail-note" data-i18n="detailNote">
+        注：所有预测均基于去掉全部实验结果、表格和 Rebuttal 后的 6 段式 Idea 卡生成。跨方向比较时，建议优先看「同领域排名」（不看实验时，纯理论方向绝对分普遍偏高，工程/数据集方向偏低）。
+      </p>
+    </section>
+
+    <!-- Live Search Results -->
+    <section class="card results-card">
+      <div class="results-head">
+        <h2 id="resultsTitle" data-i18n="resultsTitle">全部在审投稿列表</h2>
+        <span id="resultsCount" class="results-count">—</span>
+      </div>
+      <div id="resultsList" class="results-list"></div>
+      <div id="showMoreWrap" class="show-more-wrap hidden">
+        <button id="showMoreBtn" type="button" class="btn btn-outline" data-i18n="showMore">加载更多 (+50)</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <div class="footer-links">
+      <a href="https://github.com/liwenyu2002/IdeaSense" target="_blank" rel="noopener">GitHub Repo</a>
+      <span>·</span>
+      <a href="https://github.com/liwenyu2002/IdeaSense/blob/main/iclr2027_prospective/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS (Dec 7)</a>
+      <span>·</span>
+      <a href="https://github.com/liwenyu2002/IdeaSense/blob/main/iclr2027_prospective/SHA256SUMS_2026-12-08_ADDENDUM.txt" target="_blank" rel="noopener">SHA256 Gemini 33k (Dec 8)</a>
+      <span>·</span>
+      <a href="https://github.com/liwenyu2002/IdeaSense/blob/main/iclr2027_prospective/SHA256SUMS_2026-12-08_INCL2026_ADDENDUM.txt" target="_blank" rel="noopener">SHA256 incl2026 (Dec 8)</a>
+      <span>·</span>
+      <a href="https://github.com/liwenyu2002/IdeaSense/releases" target="_blank" rel="noopener" data-i18n="releasesLink">时间戳 Releases</a>
+    </div>
+    <p class="footer-copy" data-i18n="footerNote">ICLR 2027 Pre-Decision Prospective Release · Predictions sealed prior to Dec 16, 2026 official decisions.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
