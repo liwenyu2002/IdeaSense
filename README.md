@@ -4,7 +4,7 @@ English | [简体中文](README_ZH.md)
 
 Can an AI predict top-conference acceptance purely from an early-stage research idea — with **all experimental results, tables, conclusions, and rebuttals stripped away**?
 
-**9 days before official ICLR 2027 decisions (Dec 16, 2026)**, we publicly sealed predictions for **all `33,222` active submissions** (`2026-12-07T12:20:57Z`) using `SHA256SUMS.txt` checksums and a dated GitHub tag — locking our forecasts ahead of time so anyone can verify after decision day that nothing was modified. On **`2026-12-08T01:53:41Z`** (still 8 days before decisions), without touching the Dec 7 seal, we also completed and independently sealed **`Gemini 4 Neon`** predictions across **all `33,222` active submissions** (`33,221/33,222` scored, `99.997%` coverage; 1 biosecurity paper `LKQ4con2iF` blocked by Gemini's upstream safety filter) under `SHA256SUMS_2026-12-08_ADDENDUM.txt`.
+**9 days before official ICLR 2027 decisions (Dec 16, 2026)**, we publicly sealed predictions for **all `33,222` active submissions** (`2026-12-07T12:20:57Z`) using `SHA256SUMS.txt` checksums and a dated GitHub tag — locking our forecasts ahead of time so anyone can verify after decision day that nothing was modified. On **`2026-12-08T01:53:41Z`** (still 8 days before decisions), without touching the Dec 7 seal, we also completed and independently sealed **`Gemini 4 Neon`** predictions across **all `33,222` active submissions** (`33,221/33,222` scored, `99.997%` coverage; 1 biosecurity paper `LKQ4con2iF` blocked by Gemini's upstream safety filter) under `SHA256SUMS_2026-12-08_ADDENDUM.txt`. At **`2026-12-08T05:19:23Z`**, we added a time-aligned specialist variant **`IdeaSense-27B-incl2026`** (incorporating ICLR 2026 into training and trained directly on acceptance/rating plus within-field pairs, strictly zero ICLR 2027 overlap, independently sealed under `SHA256SUMS_2026-12-08_INCL2026_ADDENDUM.txt`) so readers can compare `≤2025` (2-year gap) vs `incl2026` (1-year gap) vs commercial flagships after Dec 16.
 
 ---
 
@@ -135,11 +135,12 @@ Open [`iclr2027_prospective/predictions_all_33k.csv`](iclr2027_prospective/predi
 Look up any submission by OpenReview `forum` ID:
 
 ```bash
-grep "YOUR_FORUM_ID" iclr2027_prospective/predictions_all_33k.csv              # IdeaSense dual-model full 33k predictions
-grep "YOUR_FORUM_ID" iclr2027_prospective/predictions_gemini4neon_all33k.csv   # Gemini 4 Neon full 33k predictions
+grep "YOUR_FORUM_ID" iclr2027_prospective/predictions_all_33k.csv                        # IdeaSense (<=2025) dual-model full 33k predictions
+grep "YOUR_FORUM_ID" iclr2027_prospective/predictions_gemini4neon_all33k.csv             # Gemini 4 Neon full 33k predictions
+grep "YOUR_FORUM_ID" iclr2027_prospective/predictions_ideasense_incl2026_all33k.csv      # IdeaSense-27B-incl2026 full 33k predictions
 ```
 
-You can inspect `Gemini 4 Neon`'s full-pool score, overall/within-field rank, and Top-35% decision for any of the 33,222 active submissions in [`iclr2027_prospective/predictions_gemini4neon_all33k.csv`](iclr2027_prospective/predictions_gemini4neon_all33k.csv), while side-by-side predictions from all 6 models on the representative `2,000`-paper sample are stored in [`iclr2027_prospective/predictions_cohort_2000.csv`](iclr2027_prospective/predictions_cohort_2000.csv).
+You can inspect `Gemini 4 Neon` and `IdeaSense-27B-incl2026` full-pool scores, overall/within-field ranks, and Top-35% decisions for any of the 33,222 active submissions in [`iclr2027_prospective/predictions_gemini4neon_all33k.csv`](iclr2027_prospective/predictions_gemini4neon_all33k.csv) and [`iclr2027_prospective/predictions_ideasense_incl2026_all33k.csv`](iclr2027_prospective/predictions_ideasense_incl2026_all33k.csv), while side-by-side predictions from all 6 models on the representative `2,000`-paper sample are stored in [`iclr2027_prospective/predictions_cohort_2000.csv`](iclr2027_prospective/predictions_cohort_2000.csv).
 
 ---
 
@@ -164,7 +165,8 @@ Verify the Dec 7 seal and score all criteria locally once official decisions are
 cd iclr2027_prospective
 shasum -a 256 -c SHA256SUMS.txt                                        # 1. Confirm Dec 7 base predictions are unchanged
 shasum -a 256 -c SHA256SUMS_2026-12-08_ADDENDUM.txt                    # 2. Confirm Dec 8 Gemini 33k addendum is unchanged
-python3 evaluate_after_decision.py --decisions-jsonl <official.jsonl>  # 3. Compute all 4 criteria across all 6 models
+shasum -a 256 -c SHA256SUMS_2026-12-08_INCL2026_ADDENDUM.txt           # 3. Confirm Dec 8 incl2026 addendum is unchanged
+python3 evaluate_after_decision.py --decisions-jsonl <official.jsonl>  # 4. Compute all 4 criteria across all 6 models
 ```
 
 ---
@@ -191,6 +193,8 @@ The two distinct 27B architectures agree closely across all 33,222 papers: their
 
 In our **Dec 8 full-33k commercial addendum**, `Gemini 4 Neon` scored **`33,221 / 33,222` active submissions (`99.997%`)** (only the biosecurity benchmark `LKQ4con2iF` was blocked by its upstream `SAFETY` filter). Across all 33,221 papers, `Gemini 4 Neon` and `IdeaSense-27B` correlate at **`0.574`** with **`61.7%`** Top-35% `Accept` overlap (`7,177` shared papers).
 
+Our time-aligned specialist **`IdeaSense-27B-incl2026`** — trained on `≤2025` plus **16,897 ICLR 2026 papers** (zero ICLR 2027 IDs; reaching `0.347` rating rank correlation and `63.2%` active acceptance ranking accuracy on **1,876** held-out ICLR 2026 validation papers) — scored all **33,222** ICLR 2027 submissions in **10.5 minutes** on 8×H100 (`~0.02s/paper`). Across the full 33k pool, its predictions overlap **71.0%** (`0.758` rank correlation) with `IdeaSense-27B (≤2025)` and **61.2%** (`0.603`) with `Gemini 4 Neon`, with flatter per-field predicted acceptance rates (`15.7%–57.4%`, e.g., `learning theory` `49.5%`, `datasets & benchmarks` `42.6%`) than the `≤2025` model (`17.4%–73.8%`).
+
 On the **2,000 identical Idea Cards**, commercial models distribute their probabilities very differently:
 
 ![6-Model Comparison on 2,000 Sample Papers](assets/fig3_model_comparison_2000.png)
@@ -205,7 +209,8 @@ On the **2,000 identical Idea Cards**, commercial models distribute their probab
 - [`iclr2027_prospective/predictions_all_33k.csv`](iclr2027_prospective/predictions_all_33k.csv) & [`predictions_all_33k.jsonl.gz`](iclr2027_prospective/predictions_all_33k.jsonl.gz): Full 33,222 active submissions
 - [`iclr2027_prospective/predictions_cohort_2000.csv`](iclr2027_prospective/predictions_cohort_2000.csv) & [`iclr2027_benchmark_cohort_all_models.jsonl`](iclr2027_prospective/iclr2027_benchmark_cohort_all_models.jsonl): Stratified `n=2,000` 6-model cohort (with real API model IDs, token counts, and latencies)
 - [`iclr2027_prospective/predictions_gemini4neon_all33k.csv`](iclr2027_prospective/predictions_gemini4neon_all33k.csv), [`iclr2027_gemini4neon_all33k_predictions.jsonl.gz`](iclr2027_prospective/iclr2027_gemini4neon_all33k_predictions.jsonl.gz) & [`gemini4neon_33k_summary.json`](iclr2027_prospective/gemini4neon_33k_summary.json): Dec 8 addendum with full-33k `Gemini 4 Neon` predictions (`33,221/33,222`) and summary metadata
-- [`iclr2027_prospective/MANIFEST.json`](iclr2027_prospective/MANIFEST.json), [`SHA256SUMS.txt`](iclr2027_prospective/SHA256SUMS.txt) & [`SHA256SUMS_2026-12-08_ADDENDUM.txt`](iclr2027_prospective/SHA256SUMS_2026-12-08_ADDENDUM.txt): Full prompts, settings, input-card archive hash (`26724ef4...`), and Dec 7 / Dec 8 checksum seals
+- [`iclr2027_prospective/predictions_ideasense_incl2026_all33k.csv`](iclr2027_prospective/predictions_ideasense_incl2026_all33k.csv), [`iclr2027_ideasense_incl2026_predictions.jsonl.gz`](iclr2027_prospective/iclr2027_ideasense_incl2026_predictions.jsonl.gz) & [`ideasense_incl2026_summary.json`](iclr2027_prospective/ideasense_incl2026_summary.json): Dec 8 addendum with full-33k `IdeaSense-27B-incl2026` (`<=2025 + ICLR 2026`) predictions (`33,222/33,222`) and ICLR 2026 held-out summary
+- [`iclr2027_prospective/MANIFEST.json`](iclr2027_prospective/MANIFEST.json), [`SHA256SUMS.txt`](iclr2027_prospective/SHA256SUMS.txt), [`SHA256SUMS_2026-12-08_ADDENDUM.txt`](iclr2027_prospective/SHA256SUMS_2026-12-08_ADDENDUM.txt) & [`SHA256SUMS_2026-12-08_INCL2026_ADDENDUM.txt`](iclr2027_prospective/SHA256SUMS_2026-12-08_INCL2026_ADDENDUM.txt): Full prompts, settings, input-card archive hash (`26724ef4...`), and independent Dec 7 / Dec 8 checksum seals
 - Technical note: `IdeaSense-27B` uses a single forward pass with 0 generated tokens; on our 4-benchmark continuous test suite (`TF-Cont-Macro-4`), it averages `66.03%`, statistically equivalent (`±3.0 pp` TOST, `p=0.0339`) to `Gemini 4 Neon` (`65.98%`). Full paper and training/inference code coming soon.
 
 </details>

@@ -4,7 +4,7 @@
 
 我们在做一个实验：如果把论文里**所有实验结果、数据表格、结论和作者回复全部拿掉**，只留开题阶段的研究想法，AI 能不能提前预测顶会录用结果？
 
-在 **ICLR 2027 官方放榜（12 月 16 日）前 9 天**，我们于 **`2026-12-07T12:20:57Z`** 公开了全部 **33,222 篇在审投稿**的预测结果，并用 `SHA256SUMS.txt` 防篡改指纹和 GitHub 时间戳锁定——就像考前把答卷封进信封盖上邮戳，放榜后任何人都能验证预测一字未改。随后在 **`2026-12-08T01:53:41Z`**（放榜前 8 天），我们又在不触动 12 月 7 日原封存文件的前提下，补齐并独立封存了旗舰商业模型 **`Gemini 4 Neon` 对今年全部 33,222 篇在审论文的完整预测**（实测覆盖 `33,221 / 33,222 = 99.997%`，仅 1 篇生物安全论文 `LKQ4con2iF` 触发上游安全过滤未返回结果，指纹锁定于 `SHA256SUMS_2026-12-08_ADDENDUM.txt`）。
+在 **ICLR 2027 官方放榜（12 月 16 日）前 9 天**，我们于 **`2026-12-07T12:20:57Z`** 公开了全部 **33,222 篇在审投稿**的预测结果，并用 `SHA256SUMS.txt` 防篡改指纹和 GitHub 时间戳锁定——就像考前把答卷封进信封盖上邮戳，放榜后任何人都能验证预测一字未改。随后在 **`2026-12-08T01:53:41Z`**（放榜前 8 天），我们又在不触动 12 月 7 日原封存文件的前提下，补齐并独立封存了旗舰商业模型 **`Gemini 4 Neon` 对今年全部 33,222 篇在审论文的完整预测**（实测覆盖 `33,221 / 33,222 = 99.997%`，仅 1 篇生物安全论文 `LKQ4con2iF` 触发上游安全过滤未返回结果，指纹锁定于 `SHA256SUMS_2026-12-08_ADDENDUM.txt`）。此外，于 **`2026-12-08T05:19:23Z`** 我们进一步补充并独立封存了时间线对齐的 **`IdeaSense-27B-incl2026`** 全量预测（将 ICLR 2026 纳入训练并直接学习录用与同领域排序，严格不含任何 ICLR 2027 数据，指纹锁定于 `SHA256SUMS_2026-12-08_INCL2026_ADDENDUM.txt`），方便放榜后直接对照“仅 ≤2025 训练（隔 2 年）”与“含 2026 训练（隔 1 年）”及商业旗舰的表现。
 
 ---
 
@@ -135,11 +135,12 @@ ICLR 2027 Pre-Execution Research Idea Card (results strictly withheld):
 快速检索单篇论文的 OpenReview ID：
 
 ```bash
-grep "你的论文ID" iclr2027_prospective/predictions_all_33k.csv              # IdeaSense 双模型全量 33k 预测
-grep "你的论文ID" iclr2027_prospective/predictions_gemini4neon_all33k.csv   # Gemini 4 Neon 全量 33k 预测
+grep "你的论文ID" iclr2027_prospective/predictions_all_33k.csv                        # IdeaSense (<=2025) 双模型全量 33k 预测
+grep "你的论文ID" iclr2027_prospective/predictions_gemini4neon_all33k.csv             # Gemini 4 Neon 全量 33k 预测
+grep "你的论文ID" iclr2027_prospective/predictions_ideasense_incl2026_all33k.csv      # IdeaSense-27B-incl2026 全量 33k 预测
 ```
 
-在 [`iclr2027_prospective/predictions_gemini4neon_all33k.csv`](iclr2027_prospective/predictions_gemini4neon_all33k.csv) 中，同样可以查询 `Gemini 4 Neon` 对今年任意一篇在审投稿给出的打分、全场排名、同领域排名以及前 35% 预测录用结果；分层抽样的 **2,000 篇** 6 模型并排预测则存放在 [`iclr2027_prospective/predictions_cohort_2000.csv`](iclr2027_prospective/predictions_cohort_2000.csv)。
+在 [`iclr2027_prospective/predictions_gemini4neon_all33k.csv`](iclr2027_prospective/predictions_gemini4neon_all33k.csv) 与 [`iclr2027_prospective/predictions_ideasense_incl2026_all33k.csv`](iclr2027_prospective/predictions_ideasense_incl2026_all33k.csv) 中，分别可以查询 `Gemini 4 Neon` 和 `IdeaSense-27B-incl2026` 对今年任意一篇在审投稿给出的打分、全场排名、同领域排名以及前 35% 预测录用结果；分层抽样的 **2,000 篇** 6 模型并排预测则存放在 [`iclr2027_prospective/predictions_cohort_2000.csv`](iclr2027_prospective/predictions_cohort_2000.csv)。
 
 ---
 
@@ -164,7 +165,8 @@ grep "你的论文ID" iclr2027_prospective/predictions_gemini4neon_all33k.csv   
 cd iclr2027_prospective
 shasum -a 256 -c SHA256SUMS.txt                                              # 1. 验证 12 月 7 日原始封存文件一字节未改
 shasum -a 256 -c SHA256SUMS_2026-12-08_ADDENDUM.txt                          # 2. 验证 12 月 8 日 Gemini 33k 增补文件一字节未改
-python3 evaluate_after_decision.py --decisions-jsonl <官方放榜文件.jsonl>     # 3. 自动输出上述 4 项指标与 6 模型对比
+shasum -a 256 -c SHA256SUMS_2026-12-08_INCL2026_ADDENDUM.txt                 # 3. 验证 12 月 8 日 incl2026 增补文件一字节未改
+python3 evaluate_after_decision.py --decisions-jsonl <官方放榜文件.jsonl>     # 4. 自动输出上述 4 项指标与 6 模型对比
 ```
 
 ---
@@ -191,6 +193,8 @@ ICLR 2027 共收到 **42,762 篇**投稿，放榜前已有 **7,335 篇撤稿**�
 
 在 **12 月 8 日独立增补的全量 33k 商业对照**中，`Gemini 4 Neon` 完成了 **`33,221 / 33,222` 篇（`99.997%`）**的完整打分与排序（仅生物安全基准论文 `LKQ4con2iF` 被上游 `SAFETY` 过滤拦截）；它在全量 33,221 篇上与 `IdeaSense-27B` 的整体排位相关性为 **`0.574`**，前 35% 预测录用名单重合 **`61.7%`**（共享 `7,177` 篇）。
 
+同一天补充封存的时间线对齐版本 **`IdeaSense-27B-incl2026`**，在原 `≤2025` 数据基础上并入 **16,897 篇 ICLR 2026 训练集**（严格 `0` 条 ICLR 2027 ID，且在 **1,876 篇**留出 ICLR 2026 验证集上取得 `0.347` 评分排位相关性与 `63.2%` 在审录用排位准度）。其在 8 张 H100 上同样只用 **10.5 分钟**完成 ICLR 2027 全场 **33,222 篇**打分（平均每篇 `0.02` 秒）；全量预测与旧版 `IdeaSense-27B (≤2025)` 排位相关性 **`0.758`**（前 35% 名单重合 `71.0%`），与 `Gemini 4 Neon` 相关性 **`0.603`**（重合 `61.2%`），且各细分方向预测录用率分布（`15.7%–57.4%`，例如学习理论 `49.5%`、数据集与基准 `42.6%`）明显比 `≤2025` 版（`17.4%–73.8%`）更均衡。
+
 在 **`2,000` 篇相同 Idea 卡**上，各家模型的打分分布特征如下：
 
 ![6 模型在 2,000 篇样本上的打分习惯对比](assets/fig3_model_comparison_2000.png)
@@ -208,7 +212,9 @@ ICLR 2027 共收到 **42,762 篇**投稿，放榜前已有 **7,335 篇撤稿**�
 - [`iclr2027_prospective/iclr2027_benchmark_cohort_all_models.jsonl`](iclr2027_prospective/iclr2027_benchmark_cohort_all_models.jsonl)：2,000 篇完整记录（真实 API 模型 ID、token 用量、延迟）
 - [`iclr2027_prospective/predictions_gemini4neon_all33k.csv`](iclr2027_prospective/predictions_gemini4neon_all33k.csv)：12 月 8 日增补的 `Gemini 4 Neon` 全量 33,222 篇 CSV（含综合/严谨度打分、全局/领域排名与前 35% 录用预测）
 - [`iclr2027_prospective/iclr2027_gemini4neon_all33k_predictions.jsonl.gz`](iclr2027_prospective/iclr2027_gemini4neon_all33k_predictions.jsonl.gz) & [`gemini4neon_33k_summary.json`](iclr2027_prospective/gemini4neon_33k_summary.json)：`Gemini 4 Neon` 全量 33k 完整预测字段 gzip 版与汇总元数据
-- [`iclr2027_prospective/MANIFEST.json`](iclr2027_prospective/MANIFEST.json)、[`SHA256SUMS.txt`](iclr2027_prospective/SHA256SUMS.txt) & [`SHA256SUMS_2026-12-08_ADDENDUM.txt`](iclr2027_prospective/SHA256SUMS_2026-12-08_ADDENDUM.txt)：完整 Prompt、参数、2027 卡库哈希（`26724ef4...`）以及 12 月 7 日 / 12 月 8 日双指纹校验文件
+- [`iclr2027_prospective/predictions_ideasense_incl2026_all33k.csv`](iclr2027_prospective/predictions_ideasense_incl2026_all33k.csv)：12 月 8 日增补的时间线对齐版 `IdeaSense-27B-incl2026`（`≤2025 + ICLR 2026` 训练）全量 33,222 篇 CSV
+- [`iclr2027_prospective/iclr2027_ideasense_incl2026_predictions.jsonl.gz`](iclr2027_prospective/iclr2027_ideasense_incl2026_predictions.jsonl.gz) & [`ideasense_incl2026_summary.json`](iclr2027_prospective/ideasense_incl2026_summary.json)：`IdeaSense-27B-incl2026` 全量 33k 完整预测字段 gzip 版与 ICLR 2026 验证汇总
+- [`iclr2027_prospective/MANIFEST.json`](iclr2027_prospective/MANIFEST.json)、[`SHA256SUMS.txt`](iclr2027_prospective/SHA256SUMS.txt)、[`SHA256SUMS_2026-12-08_ADDENDUM.txt`](iclr2027_prospective/SHA256SUMS_2026-12-08_ADDENDUM.txt) & [`SHA256SUMS_2026-12-08_INCL2026_ADDENDUM.txt`](iclr2027_prospective/SHA256SUMS_2026-12-08_INCL2026_ADDENDUM.txt)：完整 Prompt、参数、2027 卡库哈希（`26724ef4...`）以及各批次独立指纹校验文件
 - 技术备注：`IdeaSense-27B` 采用单次前向计算（0 输出 token）；在 2026 四基准连续综合榜单（`TF-Cont-Macro-4`）上均分为 `66.03%`，与 `Gemini 4 Neon`（`65.98%`）在 `±3.0 pp` 边界内通过 TOST 等效检验（`p=0.0339`）。完整论文与训练/推理代码将随后开源于本仓库。
 
 </details>
