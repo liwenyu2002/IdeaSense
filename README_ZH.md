@@ -1,165 +1,216 @@
 [English](README.md) | 简体中文
 
-# IdeaSense：无结果科学 Idea 事前评估（ICLR 2027 放榜前公开前瞻预测）
+# IdeaSense：不看实验结果，只凭研究想法预测 ICLR 2027 录用结果
 
-**IdeaSense** 基于 **0-Decode 表征打分** 对尚未执行的科研构想（Pre-Execution Idea）进行质量与方法严谨度评估——仅需一次前向传播（生成 **0 个思考/输出 token**），利用词汇表锚定多尺度探针头直接给出校准连续分数（严格仅在 $\le 2025$ 年论文上训练，彻底规避思维链 CoT 评审模型常见的“偏袒强基线与长文本/因果倒置坍缩”问题）。
+我们在做一个实验：如果把论文里**所有实验结果、数据表格、结论和作者回复全部拿掉**，只留开题阶段的研究想法，AI 能不能提前预测顶会录用结果？
 
-本仓库公开发布我们在 **ICLR 2027 官方最终放榜（2026-12-16）前 9 天**，于 **`2026-12-07T12:20:57Z`** 加密封印的 **全部 `33,222` 篇 Active 投稿的事前预测结果**，以及在同一批严格去结果的 **`n = 2,000`** 分层抽样集（`seed = 20261207`）上与 4 家前沿商业大模型（`GPT-6.2-Astra`、`Qwen4-Max`、`Gemini 4 Neon`、`Claude Opus 5.5`）进行的公平同台对照评测。
-
-> **严格事前无泄露协议**：所有模型看到的**完全一致**，均是由原文提取的标准化 **6 段式无结果英文 Pre-Execution Idea Card**（仅含 `Research Question`、`Research Gap`、`Core Idea`、`Method`、`Proposed Experimental Plan`、`Potential Limitations & Risks`；平均 `383.5 ± 47.2` 词、最长 `657` 词）。所有实验数字、表格、消融结论、附录以及 OpenReview 评审/状态字段均被**严格剥离**。
+在 **ICLR 2027 官方放榜（12 月 16 日）前 9 天**，我们于 **`2026-12-07T12:20:57Z`** 公开了全部 **33,222 篇在审投稿**的预测结果，并用 `SHA256SUMS.txt` 防篡改指纹和 GitHub 时间戳锁定——就像考前把答卷封进信封盖上邮戳，放榜后任何人都能验证预测一字未改。随后在 **`2026-12-08T01:53:41Z`**（放榜前 8 天），我们又在不触动 12 月 7 日原封存文件的前提下，补齐并独立封存了旗舰商业模型 **`Gemini 4 Neon` 对今年全部 33,222 篇在审论文的完整预测**（实测覆盖 `33,221 / 33,222 = 99.997%`，仅 1 篇生物安全论文 `LKQ4con2iF` 触发上游安全过滤未返回结果，指纹锁定于 `SHA256SUMS_2026-12-08_ADDENDUM.txt`）。
 
 ---
 
-## 1. 仓库文件说明
+## 模型看到了什么：Idea 卡范例与统一 Prompt
 
-所有封存文件均位于 [`iclr2027_prospective/`](iclr2027_prospective/) 目录（总计约 `19 MB`，可直接 Git 验证，无需 LFS）：
+所有模型看到的，都是去掉实验数据后的同一份**“6 段式纯想法摘要（Idea 卡）”**——只包含研究问题、现有不足、核心假设、方法思路、验证计划与潜在局限，不含任何实验数字或审稿信息。
 
-| 文件 | 内容说明 | SHA-256 封印状态 |
-| :--- | :--- | :---: |
-| [`predictions_all_33k.csv`](iclr2027_prospective/predictions_all_33k.csv) | 轻量总表（按 `ideasense_rank` 从高到低排列，覆盖全部 **33,222** 篇 Active 论文：含双模型连续分、全局/领域排名、百分位、`pred_decision`、`pred_tier`；**不含原文**） | 已封印校验 |
-| [`predictions_all_33k.jsonl.gz`](iclr2027_prospective/predictions_all_33k.jsonl.gz) | 全量 **33,222** 篇完整 gzip 压缩 JSONL（另含 `keywords`、词数、原始 logit、校准概率、`top_flaw` 等字段） | 已封印校验 |
-| [`predictions_cohort_2000.csv`](iclr2027_prospective/predictions_cohort_2000.csv) | **`n = 2,000`** 分层样本集（`seed = 20261207`）上 **全部 6 个模型**（2 个 IdeaSense 底座 + 4 家商业旗舰）并排对比 CSV | 已封印校验 |
-| [`iclr2027_benchmark_cohort_all_models.jsonl`](iclr2027_prospective/iclr2027_benchmark_cohort_all_models.jsonl) | `n = 2,000` 样本集完整多模型预测及调用元信息（真实 `api_model_id`、token 消耗、延迟、分位与划线） | 已封印校验 |
-| [`evaluate_after_decision.py`](iclr2027_prospective/evaluate_after_decision.py) | 独立验收脚本（仅依赖 Python 标准库 + NumPy），在 12 月 16 日官方出结果后一键跑出全套榜单指标 | 已封印校验 |
-| [`MANIFEST.json`](iclr2027_prospective/MANIFEST.json) & [`SHA256SUMS.txt`](iclr2027_prospective/SHA256SUMS.txt) | 完整系统提示词、API 参数、总 token、耗时、预注册阈值、输入 Idea Card 集合哈希（`26724ef4...`）及全部公开文件 SHA-256 指纹 | 时间戳锚点 |
+下面是实测集中的 **3 张真实 Idea 卡原件**（分别来自大模型、可解释性与强化学习方向，覆盖高、中、低三档预测，点击展开完整输入）：
+
+<details>
+<summary>范例 1｜大模型方向（<code>Dmtlofg7tK</code>）：<em>Efficient Training of Linear Transformers with Block-diagonal Gates</em> — IdeaSense #1,155 / 33,222（前 3.5%，<code>Strong Accept</code>）</summary>
+
+- **6 模型事前预测对照**：`IdeaSense-27B`: **Accept** (#1,155 / 33,222, 同方向 #81) · `IdeaSense-DSV4Pro`: **Accept** (#1,937) · `Gemini 4 Neon`: **Accept** (0.6425) · `Qwen4-Max`: **Accept** (0.3862) · `GPT-6.2-Astra`: **Accept** (0.3648) · `Claude Opus 5.5`: **Reject** (0.2850)
+
+```markdown
+## Research Question
+Can linear Transformers be trained at scale with general block-diagonal state-transition gates that mix state coordinates within blocks, without restricting blocks to orthogonal families or relying on gate inversion?
+
+## Research Gap
+Prior linear Transformer gates progressed from scalar to diagonal to diagonal-plus-low-rank, but richer state mixing requires block-diagonal transitions. Existing chunk-wise parallel training algorithms assemble chunk-local attention matrices by factorizing gate products, which works for diagonal/DPLR/orthogonal gates but not for general block-diagonal gates; naive inversion-based factorization is costly, numerically unstable, and not always defined. Thus block-diagonal gates have been confined to small scales or restricted block families.
+
+## Core Hypothesis
+A generalized chunk-wise parallel algorithm that hierarchically tiles the chunk-local attention matrix and bypasses gate inversion can make general block-diagonal gated linear Transformers efficiently trainable at scale, enabling richer state dynamics at fixed parameter cost.
+
+## Proposed Method
+Develop a generalized chunk-wise parallel formulation for block-diagonal gates that assembles chunk-local attention matrices without inverting gates, using hierarchical tiling and tensor operations, plus hardware-aware kernels. Instantiate a Block-diagonal Gated Linear Transformer (BGLT) with 16x16 transition blocks represented as Kronecker products of two 4x4 factors to keep parameter count comparable to baselines.
+
+## Validation Plan
+Evaluate BGLT on synthetic state-tracking tasks to assess expressivity of richer block dynamics, and on language modeling at 7B scale against linear Transformer baselines with comparable parameter counts, measuring training efficiency and modeling quality.
+
+## Risks & Limitations
+The hierarchical tiling may introduce overhead or numerical issues; Kronecker-factorized blocks may limit achievable dynamics; hardware kernels may not deliver expected efficiency; gains on synthetic tasks may not transfer to language modeling at scale.
+```
+
+</details>
+
+<details>
+<summary>范例 2｜可解释性方向（<code>QXtsuHbshS</code>）：<em>Beyond the Lattice: A Graded Representation Hypothesis for LLM Concept Hierarchies</em> — IdeaSense #17,162 / 33,222（<code>Borderline</code>，模型分歧）</summary>
+
+- **6 模型事前预测对照**：`IdeaSense-27B`: **Reject** (#17,162 / 33,222, 同方向 #804, Borderline) · `IdeaSense-DSV4Pro`: **Reject** (#22,221) · `Gemini 4 Neon`: **Reject** (0.4250) · `Qwen4-Max`: **Reject** (0.3320) · `GPT-6.2-Astra`: **Accept** (0.3684) · `Claude Opus 5.5`: **Accept** (0.3200)
+
+```markdown
+## Research Question
+Can hierarchical direction (which of two related concepts is more abstract) be read directly from frozen LLM concept embeddings as a single linear coordinate, without relying on an attribute table or inclusion rule?
+
+## Research Gap
+Prior lattice/linear-representation accounts recover attribute half-spaces but test subsumption against random negatives, conflating relatedness with specificity; their attributes are model-generated and their fixed inclusion rule is sensitive to how attributes are encoded, so the central claim that hierarchy is encoded as a lattice remains untested on curated ontologies and on the harder related-pair orientation question.
+
+## Core Hypothesis
+LLM concept representations encode not only which concepts are related but how abstract each concept is, as a single linear direction; projecting frozen embeddings onto a learned direction yields a scalar grade that approximately preserves taxonomic order along true is-a edges, generalizes to unseen subtrees, and transfers across ontologies.
+
+## Proposed Method
+Define a real-valued grading h(g)=u^T x_g over frozen LLM concept embeddings, requiring h(child)>h(parent) on covers. Learn u from parent-child edges only, without an attribute table or inclusion score. Compare against lattice-style inclusion scoring and PCA pair probes; combine the grade with one relatedness score in a low-parameter hierarchy-supervised model to separate specificity from relatedness.
+
+## Validation Plan
+Evaluate on SNOMED CT (curated attributes) and WordNet. Measure orientation accuracy on held-out is-a edges under parent-grouped and subtree-holdout splits, test generalization to unseen subtrees, cross-ontology transfer without retraining, and two-hop subsumption under subtree holdout; compare against inclusion-rule and PCA-probe baselines.
+
+## Risks & Limitations
+The linear grading may hold only approximately and could fail on multi-inheritance or value-refinement edges; learned direction may overfit to ontology-specific structure and not transfer; orientation accuracy may depend on embedding choice or evaluation split; relatedness and specificity may remain entangled, limiting gains on two-hop subsumption.
+```
+
+</details>
+
+<details>
+<summary>范例 3｜强化学习方向（<code>0eZPOQ9T5r</code>）：<em>GA²E: Gradient-Aligned Generalized Advantage Estimation for Adaptive λ Selection</em> — IdeaSense #27,969 / 33,222（<code>Reject</code>）</summary>
+
+- **6 模型事前预测对照**：`IdeaSense-27B`: **Reject** (#27,969 / 33,222, 同方向 #1,660) · `IdeaSense-DSV4Pro`: **Reject** (#28,228) · `Gemini 4 Neon`: **Reject** (0.2940) · `Qwen4-Max`: **Reject** (0.2613) · `GPT-6.2-Astra`: **Reject** (0.2847) · `Claude Opus 5.5`: **Accept** (0.3500)
+
+```markdown
+## Research Question
+How should the GAE trace parameter λ be selected so that it directly improves the quality of the induced policy update, rather than only the statistical quality of the advantage estimator?
+
+## Research Gap
+Existing λ selection is motivated by the bias–variance trade-off of advantage estimation, which characterizes the estimator itself but does not directly characterize the effectiveness of the resulting policy updates; no principled, parameter-free adaptive λ selection criterion tied to policy improvement is available.
+
+## Core Hypothesis
+Selecting λ by maximizing the alignment between the candidate policy gradient induced by that λ and a reference gradient approximating the true policy gradient direction will yield more effective policy updates and reduce sensitivity to manually fixed λ, with gradient alignment theoretically linked to policy improvement.
+
+## Proposed Method
+Reformulate λ selection as maximizing local policy improvement, then reduce it to a first-order gradient-alignment criterion: choose λ whose induced policy gradient has maximal cosine alignment with a reference gradient approximating the true policy gradient. Construct the reference gradient from a low-bias advantage estimator, and use a parameter-free two-stage coarse-to-fine grid search over λ at the rollout level, integrable into PPO-style policy optimization.
+
+## Validation Plan
+Evaluate the adaptive λ selection integrated into PPO on MinAtar and MuJoCo benchmarks, comparing against fixed-λ GAE baselines and assessing robustness across environments and training stages, along with sensitivity to the reference-gradient construction and search granularity.
+
+## Risks & Limitations
+The reference gradient may deviate from the true policy gradient, degrading alignment-based selection; alignment may be noisy or unstable across rollouts; the coarse-to-fine search may add computational overhead; benefits may depend on task characteristics and on integration details with existing policy optimization methods.
+```
+
+</details>
+
+在 2,000 篇抽样对比以及 **`Gemini 4 Neon` 的全部 33,222 篇全量评测**中，`Gemini 4 Neon`、`Qwen4-Max`、`GPT-6.2-Astra` 和 `Claude Opus 5.5` 均使用**完全一致的输入和下面这份统一 Prompt**（不截断原文、保留完整思维链、输出上限 4,096 tokens）：
+
+<details>
+<summary>丢给 4 家商业大模型的统一 Prompt 原文（点击展开）</summary>
+
+**System Prompt：**
+```text
+You are an expert ICLR 2027 Area Chair and Senior Reviewer evaluating a pre-execution research proposal formatted as a standardized 6-section Idea Card (Research Question, Research Gap, Core Idea, Method, Proposed Experimental Plan, and Potential Limitations & Risks; all empirical experimental results, numbers, tables, conclusions, and appendices are strictly withheld). Note that ICLR 2027 uses a 4-point overall rating scale (1=Clear reject, 2=Leaning reject, 3=Leaning accept, 4=Clear accept) with historical acceptance around 27-30% of total submissions (~35% of active non-withdrawn papers). Write a concise structured assessment covering: (1) Strengths, (2) Weaknesses & Methodological Risks, (3) Novelty & Significance, and (4) Methodological Soundness. Then output TWO precise, continuous 4-decimal scores in [0.0000, 1.0000] (avoid coarse 0.1 rounding so fine-grained ranking across submissions is preserved):
+- OVERALL_ACCEPT_PROB: calibrated probability of ICLR 2027 acceptance / overall quality in [0.0000, 1.0000]
+- SOUNDNESS_SCORE: methodological soundness & experimental design rigor in [0.0000, 1.0000]
+End your response with these exact two lines:
+OVERALL_ACCEPT_PROB: <0.xxxx>
+SOUNDNESS_SCORE: <0.xxxx>
+```
+
+**User Prompt：**
+```text
+ICLR 2027 Pre-Execution Research Idea Card (results strictly withheld):
+<上方 6 段式 Idea 卡原文，最高支持 24,000 字符完整输入>
+```
+
+</details>
 
 ---
 
-## 2. 我们在 2026 年闭卷基准上的实测表现（严格仅用 $\le 2025$ 论文训练）
+## 我们会为每篇论文输出什么？
 
-在做本次 ICLR 2027 放榜前瞻预测之前，我们已经在严格跨年份（仅训练 $\le 2025$ 数据、测试 **2026 全新未见论文且剥离实验结果**）的基准上完成了全面评测：
+打开预测总表 [`iclr2027_prospective/predictions_all_33k.csv`](iclr2027_prospective/predictions_all_33k.csv)，每篇在审论文包含以下 **5 项输出**：
 
-### 2.1 2026 未见论文方法严谨度预测（`Sci2026-Binary`，`n = 396`）
+| 输出项 | 输出字段 | 怎么理解 |
+|---|---|---|
+| **录用 / 拒稿预测** | `ideasense_pred_decision` | 直接给出 **`Accept`** 或 **`Reject`**。对齐去年 ICLR 约 `27.4%` 的总录用率，我们将 33,222 篇在审论文里**排名前 35%（11,628 篇，占总投稿 27.2%）**预测为录用。 |
+| **四档强弱评级** | `ideasense_pred_tier` | 细分为四档：**`Strong Accept`**（前 5%，有冲高分/亮点论文潜力）、**`Accept`**（5%–35%，看好录用）、**`Borderline`**（35%–55%，边缘区间）、**`Reject`**（后 45%，偏向拒稿）。 |
+| **全场排名与百分位** | `ideasense_rank` / `ideasense_percentile` | 在全部 **33,222 篇**中的名次与分位（第 `1` 名最高；`percentile = 95` 表示排名优于 95% 的在审投稿）。 |
+| **同领域排名（优先看这项）** | `ideasense_area_rank` | 仅在**同一细分方向**内的排名。由于不看实验结果时，理论/生成类想法的绝对分天然偏高，而工程/数据集论文更依赖实际实验规模，**同方向内排名更具参考价值**。 |
+| **另一套独立模型对照** | `dsv4pro_*` | 基于另一套开源架构训练的 `IdeaSense-DSV4Pro` 独立预测（包含分数、全局/领域排名、档位与决定），便于交叉核对两套模型是否达成一致。 |
 
-| 模型 | 评测方式 | ROC-AUC (%) | Top-10% 准确率 | Top-20% 准确率 | Bot-20% 拒稿准确率 | 推理开销 |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **`IdeaSense-27B`（Qwen3.8，Ser. s1）** | **0-Decode**（单次前向） | **80.27%** | **90.0%** | **86.1%** | **91.1%** | ~0.02 s/篇，0 输出 token |
-| **`IdeaSense-27B-DSV4Pro`** | **0-Decode**（单次前向） | **80.20%** | — | — | — | ~0.02 s/篇，0 输出 token |
-| **`IdeaSense-8B`** | **0-Decode**（单次前向） | **79.41%** | — | — | — | 8B 参数，0 输出 token |
-| `Gemini 4 Neon` | 商业推理 API | 79.39% | — | — | — | 商业思维链 API |
-| `Qwen4-Max` | 商业推理 API | 76.33% | — | — | — | 商业思维链 API |
-| `GPT-6.2-Astra` | 商业推理 API | 70.91% | — | — | — | 商业思维链 API |
-| `Claude Opus 5.5` | 商业推理 API | 65.93% | — | — | — | 商业思维链 API |
-
-- **2026 其他核心实测指标（`IdeaSense-27B`）**：
-  - **Best-of-N 优中选优（`Sci2026`）**：BoN@8 = **83.12%**，BoN@16 = **86.74%**，BoN@32 = **87.29%**。
-  - **跨学科零样本迁移（`BioTransfer-2026`）**：虽然模型训练集全部来自 CS/AI 方向，但在未见过的 2026 生物医学构想上依然拿到 **60.99%** ROC-AUC。
-  - **4 基准连续综合榜单（`TF-Cont-Macro-4`：Arena + SameGen-4P + Sci2026 + RINO-277）**：`IdeaSense-27B` 综合均值 **66.03%**（全场第 1，与 `Gemini 4 Neon` 的 65.98% 在 $\pm 3.0\text{ pp}$ 边界下通过 TOST 统计学等效检验，$p_{\text{TOST}} = 0.0339$），领先 `Qwen4-Max`（64.40%）、`IdeaSense-8B`（64.32%）、`GPT-6.2-Astra`（62.74%）和 `Claude Opus 5.5`（59.57%）。
-- **2027 真实吞吐对比**：在 8×H100 上，`IdeaSense-27B` 跑完全部 **33,222 篇** ICLR 2027 Idea 卡仅用 **632.3 秒（10.5 分钟）**（`DSV4Pro` 为 **638.7 秒**）；而 4 家商业大模型仅评测 **2,000 篇**子集就合计消耗了 **2,233 万 tokens**（平均每篇 `17.25–50.44 秒`）。
-
----
-
-## 3. ICLR 2027 事前预测分布总览（`N = 33,222`）
-
-### 3.1 投稿池结构与为何按 Active `Top 35%` 划线
-
-ICLR 2027 共收到 **42,762** 篇注册投稿。截至本次预测封包前，已有 **7,335** 篇主动撤稿（Withdrawn）与 **2,204** 篇形式拒稿（Desk Reject，合计先筛掉 `22.3%`），当前 **Active 有效评审池为 `33,223` 篇**（成功提取并打分 **`33,222`** 篇，仅 1 篇 PDF 损坏无法解析）。
-
-今年 ICLR 2027 将传统 1–10 分制改为了离散 **4 档总评（`1 = Clear reject`, `2 = Leaning reject`, `3 = Leaning accept`, `4 = Clear accept`）**，全池分数高度挤在 `2` 分附近，且官方不设统一硬分数线。在 Active 池中把 **`Top 35.0%`（`11,628 / 33,222` 篇）** 预注册为 `Accept`，换算成全部 42,762 篇总投稿约为 **`27.2%` 的总体录用率**——恰好严格对齐 ICLR 2026 的 `27.4%` 实际录用率。
-
-### 3.2 双底座全量 33,222 篇连续分分布与共识度
-
-| 模型 | Mean ± Std | Min / P10 | 中位数 | P65（Top-35% 录用线） | P95（Top-5% 冲优线） | Max |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`IdeaSense-27B`（Qwen3.8）** | `+0.680 ± 0.660` | `-3.228 / -0.119` | `+0.724` | **`+0.929`** | **`+1.683`** | `+3.119` |
-| **`IdeaSense-27B-DSV4Pro`** | `+0.776 ± 0.601` | `-3.184 / +0.068` | `+0.818` | **`+1.007`** | **`+1.665`** | `+2.612` |
-
-- **双架构高度共识**：两套完全不同的 27B 基座模型在全量 33,222 篇上的排序相关性达到 **Spearman $\rho = 0.8230$**、**Pearson $r = 0.8531$**，`Top 35%` 预测录用集合重合率达 **`74.8%`（`8,694 / 11,628` 篇）**。
-
-### 3.3 预注册四档分层分布（`N = 33,222`）
-
-| 预测档位（`pred_tier`） | 分位区间 | 篇数（占比） | 二分类预测（`pred_decision`） | `IdeaSense-27B` 分数段 | `DSV4Pro` 分数段 |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| `Strong Accept / Oral-Spotlight Candidate` | Top 5% | `1,661` (`5.0%`) | `Accept` | `[+1.683, +3.119]` | `[+1.666, +2.612]` |
-| `Accept` | Top 5%–35% | `9,967` (`30.0%`) | `Accept` | `[+0.929, +1.683]` | `[+1.007, +1.665]` |
-| `Borderline / AC Discretion` | Top 35%–55% | `6,644` (`20.0%`) | `Reject` | `[+0.655, +0.929]` | `[+0.757, +1.007]` |
-| `Reject` | Bottom 45% | `14,950` (`45.0%`) | `Reject` | `[-3.228, +0.655]` | `[-3.184, +0.757]` |
-
-### 3.4 各研究领域预测分布（前 12 大主领域，共 21 个领域）
-
-| 主领域（`primary_area`） | 篇数（占比） | `IdeaSense-27B` 均分 | `IS` Top-35% 占比 | `DSV4Pro` Top-35% 占比 |
-| :--- | :---: | :---: | :---: | :---: |
-| 大模型 / 前沿基础模型（Foundation / LLMs） | `5,476` (`16.5%`) | `+0.733` | `38.5%` | `36.5%` |
-| 视觉 / 语音 / 语言等多模态应用 | `3,723` (`11.2%`) | `+0.665` | `31.3%` | `32.2%` |
-| 对齐、公平、安全、隐私与社会影响 | `2,602` (`7.8%`) | `+0.537` | `24.4%` | `22.1%` |
-| 数据集与评测基准（Datasets & Benchmarks） | `2,460` (`7.4%`) | `+0.457` | `17.4%` | `12.4%` |
-| 生成模型（Generative Models） | `2,169` (`6.5%`) | `+0.964` | `54.8%` | `53.1%` |
-| 强化学习（Reinforcement Learning） | `1,941` (`5.8%`) | `+0.719` | `38.4%` | `32.4%` |
-| 无监督 / 自监督 / 监督表征学习 | `1,638` (`4.9%`) | `+0.470` | `25.0%` | `26.7%` |
-| 物理科学应用（物理、化学、生物等） | `1,600` (`4.8%`) | `+0.635` | `31.8%` | `34.2%` |
-| 机器人、自主系统与规划 | `1,573` (`4.7%`) | `+0.664` | `32.5%` | `21.7%` |
-| 可解释性与 XAI | `1,416` (`4.3%`) | `+0.709` | `40.0%` | `41.4%` |
-| 最优化方法（Optimization） | `1,347` (`4.1%`) | `+0.763` | `43.4%` | `54.1%` |
-| 学习理论（Learning Theory） | `1,170` (`3.5%`) | `+1.355` | `73.8%` | `79.3%` |
-
-> **领域偏差说明**：在只看“无结果研究构想”的前提下，形式化程度高的学习理论/生成建模构想天然更容易获得较高的绝对方法分，而 `Datasets & Benchmarks` 类论文高度依赖实验落地后的规模、标注质量与实测基准（这些在 Idea 卡里全部被拿掉了），因此绝对预测通过率偏低。为此，我们同步提供了**每个 `primary_area` 内部的学科内排名与百分位（`area_rank` / `area_percentile`）**，并在验收脚本中单独计算分领域 `ROC-AUC`。
-
-### 3.5 `n = 2,000` 样本集上 4 家商业旗舰模型分布特征
-
-4 家商业模型均拿到**未截断的完整 6 段式 Idea 卡**（最长仅 4,285 字符，远低于 24,000 上限），配备理解 ICLR 2027 4 档量表的 Area Chair 系统提示词、保留完整原生思考链，并开放 4096/8192 输出预算：
-
-| 商业模型 | 完成覆盖 | `OVERALL_ACCEPT_PROB` 均值±标准差 (`P10 / 中位 / P90`) | 唯一值数 | `SOUNDNESS` 均值 | 与 `IdeaSense` $\rho$ | 总 Token / 单篇耗时 |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`Gemini 4 Neon`** | `2000/2000` | `0.415 ± 0.121` (`0.248 / 0.415 / 0.584`) | `242` | `0.589` | **`+0.577`** | `3.42M` / `42.5 s` |
-| **`Qwen4-Max`** | `2000/2000` | `0.308 ± 0.060` (`0.232 / 0.318 / 0.362`) | `410` | `0.538` | `+0.477` | `8.67M` / `50.4 s` |
-| **`GPT-6.2-Astra`** | `2000/2000` | `0.338 ± 0.048` (`0.278 / 0.346 / 0.386`) | `359` | `0.622` | `+0.441` | `2.47M` / `17.3 s` |
-| **`Claude Opus 5.5`** | `1996/2000` | `0.302 ± 0.064` (`0.220 / 0.285 / 0.385`) | `97` | `0.522` | `+0.214` | `7.77M` / `41.7 s` |
-
-可以看到与 2026 年实测完全一致的分布行为：`GPT-6.2-Astra` 把 **74.5%** 论文压进 `[0.30, 0.40)` 窄带、`Claude Opus 5.5` 严重离散扎堆（1,996 篇只有 97 个不同取值），而 `Gemini 4 Neon` 舒展度最好。因此用统一的 **`Top 35%` 相对分位划线** 对所有模型才最公平。
-
----
-
-## 4. 放榜后怎么科学判断我们预测得准不准？
-
-### 4.1 先说清楚：为什么任何模型都不可能做到 100% 命中单篇录用结果
-
-1. **我们故意隐去了全部实验与 Rebuttal**：只看“开题阶段的想法”预测半年后的最终录用，中间隔着**工程落地质量、消融是否扎实、算力规模、代码/基线硬伤以及 Rebuttal 救火能力**——两个想法接近的工作，执行结果可以天差地别。
-2. **顶会同行评审本身存在显著随机性**：经典的 NeurIPS 2014 / 2021 独立双委员会一致性实验表明，哪怕让两批人类专家**完整读完含全部实验结果的论文**，在边界线附近也仍有 **25%–50%** 的录用分歧；ICLR 2027 新的 4 档量表让 `2.33–2.67` 区间大量落入 AC 裁量带。
-
-因此，**不能用“某篇 borderline 论文翻车没”去要求一个事前 Idea 预测器当 100% 先知**；正确的检验方式是看放榜后的**全局排序区分度、梯度单调校准性、分领域稳健性，以及在千倍低开销下与商业旗舰的同台胜负**。
-
-### 4.2 12 月 16 日放榜后的一键公开验收流程
-
-待 2026 年 12 月 16 日 ICLR 2027 官方最终决定公布后，任何人只需两条命令即可独立核验：
+快速检索单篇论文的 OpenReview ID：
 
 ```bash
-# 第一步：校验这批预测自 2026-12-07 起一字节未改（对比 Git tag 与 SHA256SUMS.txt）
+grep "你的论文ID" iclr2027_prospective/predictions_all_33k.csv              # IdeaSense 双模型全量 33k 预测
+grep "你的论文ID" iclr2027_prospective/predictions_gemini4neon_all33k.csv   # Gemini 4 Neon 全量 33k 预测
+```
+
+在 [`iclr2027_prospective/predictions_gemini4neon_all33k.csv`](iclr2027_prospective/predictions_gemini4neon_all33k.csv) 中，同样可以查询 `Gemini 4 Neon` 对今年任意一篇在审投稿给出的打分、全场排名、同领域排名以及前 35% 预测录用结果；分层抽样的 **2,000 篇** 6 模型并排预测则存放在 [`iclr2027_prospective/predictions_cohort_2000.csv`](iclr2027_prospective/predictions_cohort_2000.csv)。
+
+---
+
+## 12 月 16 日放榜后，怎么判断预测准不准？
+
+**先明确边界：在不看实验结果的前提下，不可能 100% 猜中每一篇的结果。** 好想法可能实验没跑通，普通想法也可能靠扎实工程拿高分；而且经典的 NeurIPS 一致性实验已经表明，即使让两组人类专家**读完含完整实验数据的全文**，在边界论文上也有 **25%–50%** 的结果分歧。
+
+放榜后可以从下面 **4 个维度**直接检验预测是否准确：
+
+1. **四档的真实录用率是否单调拉开**
+   统计四个预测档位各自的实际录用率。若严格满足 **`Strong Accept > Accept > Borderline > Reject`** 且档间差距明显，说明排序有扎实区分度；若四档真实录用率都挤在 35% 左右，则预测失效。
+2. **二选一排位准度（`ROC-AUC`）**
+   含义是：**放榜后随机抽 1 篇真录用论文和 1 篇真拒稿论文，模型把真录用那篇排在更前面的概率。** `50%` 等于随机猜测；纯靠无结果想法能达到 **`60%` 以上**即有明确预测信号，**`65%` 以上**属于强信号。
+3. **头部与尾部命中率**
+   检验预测 **前 5% / 前 10%** 的论文实际录用率以及拿到 `Oral / Spotlight` 的富集倍数，同时检验 **后 20%** 是否绝大多数确实被拒。
+4. **与 4 家商业模型的公平比较方式（只看排位，不比绝对分）**
+   不同模型的打分尺度差异很大，部分商业模型给绝大多数论文打分都在 `0.5` 以下，用固定 `0.5` 切分极不公平。因此放榜后完全不看绝对分高低，统一比较：**① 二选一排位准度（`ROC-AUC`）；② 每个模型各自取其排名前 35% 作为录用名单，比较谁命中的真录用论文更多。**
+
+官方放榜后，两条命令即可完成本地防篡改校验与全指标评测：
+
+```bash
 cd iclr2027_prospective
-shasum -a 256 -c SHA256SUMS.txt
-
-# 第二步：跑官方最终决定评测脚本（输出全量 33k 与 n=2,000 交集 6 模型对比）
-python3 evaluate_after_decision.py --decisions-jsonl <official_decisions.jsonl> --bundle-dir .
-```
-
-### 4.3 怎么算准、怎么算不准（事前约定评估标尺）
-
-| 评估维度 | 核心指标 | 随机猜测基准 | 及格线（有效事前信号） | 优秀线（纯 Idea 盲测顶会最终决定） |
-| :--- | :--- | :---: | :---: | :---: |
-| **1. 无阈值全局排序（主指标）** | 全量已决定 Active 论文 `ROC-AUC` & `PR-AUC` | `50.0%` | **`60%–64%` ROC-AUC** | **`>= 65%` ROC-AUC** |
-| **2. 高分头部富集倍数** | `Top-5% / 10% / 20%` 实际录用率倍数与 `Oral / Spotlight` 富集倍数 | `1.00×` | **`>= 1.25×` 录用倍数**；**`>= 1.4×` Oral/Spot 倍数** | **`>= 1.35×` 录用倍数**；**`>= 1.7×` Oral/Spot 倍数** |
-| **3. 四档预测单调校准** | `Reject` → `Borderline` → `Accept` → `Strong Accept` 实际录用率 | 持平无区分 | 四档**严格单调递增** | `Strong Accept` 与 `Reject` 拉开 **15–20 pp 以上**明显差距 |
-| **4. 预注册划线 & 商业同台** | `Top 35%` 准确率/F1 + **各领域内 AUC** + **`n=2,000` 对标 4 家商业旗舰** | ~54% 准确率（按35%线） | 与主流商业大模型持平，多数领域内 AUC 显著高于 50% | **在 0 输出 token、约千倍加速下追平甚至击败商业旗舰** |
-
----
-
-## 5. 如何查询任意一篇投稿的预测结果
-
-任意作者或读者都可以直接用 OpenReview 的 `forum` ID 或论文编号查询：
-
-```bash
-grep "YOUR_FORUM_ID" iclr2027_prospective/predictions_all_33k.csv
-```
-
-或使用 Python 读取：
-
-```python
-import pandas as pd
-df = pd.read_csv("iclr2027_prospective/predictions_all_33k.csv")
-print(df[df["id"] == "YOUR_FORUM_ID"].T)
+shasum -a 256 -c SHA256SUMS.txt                                              # 1. 验证 12 月 7 日原始封存文件一字节未改
+shasum -a 256 -c SHA256SUMS_2026-12-08_ADDENDUM.txt                          # 2. 验证 12 月 8 日 Gemini 33k 增补文件一字节未改
+python3 evaluate_after_decision.py --decisions-jsonl <官方放榜文件.jsonl>     # 3. 自动输出上述 4 项指标与 6 模型对比
 ```
 
 ---
 
-## 协议
+## 历史闭卷成绩：2026 年新论文实测
 
-本仓库基于 [MIT License](LICENSE) 开源。完整论文与训练/评测源码将在后续整理更新至本仓库。
+模型严格**只用 2025 年及以前的论文训练**，在完全未见过的 **2026 年论文**（同样拿掉全部实验结果）上实测：
+
+![2026 闭卷摸底成绩](assets/fig1_2026_track_record.png)
+
+- **二选一排位准度达 80.3%**：在这批 396 篇 2026 年论文中，`IdeaSense-27B` 拿到 **80.3%**（`IdeaSense-DSV4Pro` **80.2%**），高于 `Gemini 4 Neon`（79.4%）、`Qwen4-Max`（76.3%）、`GPT-6.2-Astra`（70.9%）和 `Claude Opus 5.5`（65.9%）。
+- **首尾两端均稳定**：模型排在前 10% 的想法里 **90%** 确实是高评价工作；排在后 20% 的想法里 **91%** 确实被拒。
+- **快两千倍**：`IdeaSense` 无需生成长篇审稿文本，8 张 H100 跑完今年 ICLR 全部 **33,222 篇**仅耗时 **10.5 分钟**（平均每篇 `0.02` 秒）；而在完全相同的 33,222 篇上，商业旗舰 `Gemini 4 Neon` 累计消耗了 **`5,911 万 tokens`**、平均每篇耗时 **`43.0` 秒**（单篇慢约 2,000 倍），其余 3 家商业模型仅跑 `2,000` 篇抽样也消耗了 `1,891 万 tokens`、平均每篇 17–50 秒。
+
+---
+
+## 今年 ICLR 2027 封存结果一览
+
+ICLR 2027 共收到 **42,762 篇**投稿，放榜前已有 **7,335 篇撤稿**、**2,204 篇格式退稿**，余下 **33,222 篇**在审投稿（另有 1 篇 PDF 损坏）。
+
+![ICLR 2027 全量预测分布](assets/fig2_iclr2027_distribution.png)
+
+两套不同底座的 IdeaSense 在全量 33,222 篇上高度一致：各自排名前 35% 的预测录用名单重合 **74.8%**（整体排位相关性 `0.823`）。
+
+在 **12 月 8 日独立增补的全量 33k 商业对照**中，`Gemini 4 Neon` 完成了 **`33,221 / 33,222` 篇（`99.997%`）**的完整打分与排序（仅生物安全基准论文 `LKQ4con2iF` 被上游 `SAFETY` 过滤拦截）；它在全量 33,221 篇上与 `IdeaSense-27B` 的整体排位相关性为 **`0.574`**，前 35% 预测录用名单重合 **`61.7%`**（共享 `7,177` 篇）。
+
+在 **`2,000` 篇相同 Idea 卡**上，各家模型的打分分布特征如下：
+
+![6 模型在 2,000 篇样本上的打分习惯对比](assets/fig3_model_comparison_2000.png)
+
+`GPT-6.2-Astra` 将四分之三的论文集中在 `0.30–0.40` 区间；`Claude Opus 5.5` 大量给出并列分（1,996 篇仅出现 97 个不同数值），且有 **4 篇**涉及生物安全或对抗攻击的论文触发上游安全过滤返回空响应（按规则记为 `null`，覆盖率 `1,996/2,000`）；`Gemini 4 Neon` 分数区分度最好，与我们的排序也最接近（相关性 `0.58`）。因此以各自前 35% 排位切线对决是唯一公平的对比口径。
+
+---
+
+<details>
+<summary>完整文件清单与技术细节（供科研人员与复现查阅）</summary>
+
+- [`iclr2027_prospective/predictions_all_33k.csv`](iclr2027_prospective/predictions_all_33k.csv)：33,222 篇轻量总表（双模型得分、全局/领域排名、`pred_decision`、`pred_tier`）
+- [`iclr2027_prospective/predictions_all_33k.jsonl.gz`](iclr2027_prospective/predictions_all_33k.jsonl.gz)：33,222 篇完整字段 gzip 版
+- [`iclr2027_prospective/predictions_cohort_2000.csv`](iclr2027_prospective/predictions_cohort_2000.csv)：2,000 篇 6 模型并排对比 CSV
+- [`iclr2027_prospective/iclr2027_benchmark_cohort_all_models.jsonl`](iclr2027_prospective/iclr2027_benchmark_cohort_all_models.jsonl)：2,000 篇完整记录（真实 API 模型 ID、token 用量、延迟）
+- [`iclr2027_prospective/predictions_gemini4neon_all33k.csv`](iclr2027_prospective/predictions_gemini4neon_all33k.csv)：12 月 8 日增补的 `Gemini 4 Neon` 全量 33,222 篇 CSV（含综合/严谨度打分、全局/领域排名与前 35% 录用预测）
+- [`iclr2027_prospective/iclr2027_gemini4neon_all33k_predictions.jsonl.gz`](iclr2027_prospective/iclr2027_gemini4neon_all33k_predictions.jsonl.gz) & [`gemini4neon_33k_summary.json`](iclr2027_prospective/gemini4neon_33k_summary.json)：`Gemini 4 Neon` 全量 33k 完整预测字段 gzip 版与汇总元数据
+- [`iclr2027_prospective/MANIFEST.json`](iclr2027_prospective/MANIFEST.json)、[`SHA256SUMS.txt`](iclr2027_prospective/SHA256SUMS.txt) & [`SHA256SUMS_2026-12-08_ADDENDUM.txt`](iclr2027_prospective/SHA256SUMS_2026-12-08_ADDENDUM.txt)：完整 Prompt、参数、2027 卡库哈希（`26724ef4...`）以及 12 月 7 日 / 12 月 8 日双指纹校验文件
+- 技术备注：`IdeaSense-27B` 采用单次前向计算（0 输出 token）；在 2026 四基准连续综合榜单（`TF-Cont-Macro-4`）上均分为 `66.03%`，与 `Gemini 4 Neon`（`65.98%`）在 `±3.0 pp` 边界内通过 TOST 等效检验（`p=0.0339`）。完整论文与训练/推理代码将随后开源于本仓库。
+
+</details>
+
+基于 [MIT License](LICENSE) 开源。

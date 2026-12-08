@@ -1,0 +1,18 @@
+{
+  "model": "gemini-4-neon",
+  "timestamp_utc": "2026-12-08T01:53:41Z",
+  "coverage": "33221/33222",
+  "coverage_pct": 99.997,
+  "prompt_tokens_total": 27824826,
+  "completion_tokens_total": 31287911,
+  "total_tokens": 59112737,
+  "mean_item_latency_s": 42.97,
+  "cutoff": {
+    "n": 33221,
+    "k_strong": 1661,
+    "k_accept": 11627,
+    "k_border": 18272,
+    "accept_top_pct": 35.0,
+    "accept_score_threshold": 0.4425
+  }
+}

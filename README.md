@@ -1,163 +1,213 @@
 English | [简体中文](README_ZH.md)
 
-# IdeaSense: Pre-Execution Scientific Idea Evaluation (ICLR 2027 Pre-Decision Prospective Release)
+# IdeaSense: Predicting ICLR 2027 Acceptance From Ideas Alone
 
-**IdeaSense** evaluates scientific research ideas *before execution* via **0-Decode representation scoring** — a single forward pass with zero generated tokens using a vocabulary-anchored multi-tap head (trained strictly on $\le 2025$ literature, eliminating the length-inflation and ordering-reversal collapse seen in Chain-of-Thought LLM judges).
+Can an AI predict top-conference acceptance purely from an early-stage research idea — with **all experimental results, tables, conclusions, and rebuttals stripped away**?
 
-This repository hosts our **cryptographically timestamped, pre-decision prospective predictions** for **all `33,222` active ICLR 2027 submissions**, sealed on **`2026-12-07T12:20:57Z`** — **9 days ahead of the official ICLR 2027 final decision release (`2026-12-16`)** — alongside a stratified **`n = 2,000`** head-to-head benchmark comparing two IdeaSense 27B backbones against four frontier commercial LLMs (`GPT-6.2-Astra`, `Qwen4-Max`, `Gemini 4 Neon`, `Claude Opus 5.5`) under strict input parity.
-
-> **Strict Pre-Decision & Anti-Leakage Protocol:** Every model sees *only* a standardized, result-free **6-section English Pre-Execution Idea Card** (`Research Question`, `Research Gap`, `Core Idea`, `Method`, `Proposed Experimental Plan`, `Potential Limitations & Risks`; `383.5 ± 47.2` words, max `657` words). All experimental numbers, tables, conclusions, appendices, and OpenReview review/decision fields were strictly withheld.
+**9 days before official ICLR 2027 decisions (Dec 16, 2026)**, we publicly sealed predictions for **all `33,222` active submissions** (`2026-12-07T12:20:57Z`) using `SHA256SUMS.txt` checksums and a dated GitHub tag — locking our forecasts ahead of time so anyone can verify after decision day that nothing was modified. On **`2026-12-08T01:53:41Z`** (still 8 days before decisions), without touching the Dec 7 seal, we also completed and independently sealed **`Gemini 4 Neon`** predictions across **all `33,222` active submissions** (`33,221/33,222` scored, `99.997%` coverage; 1 biosecurity paper `LKQ4con2iF` blocked by Gemini's upstream safety filter) under `SHA256SUMS_2026-12-08_ADDENDUM.txt`.
 
 ---
 
-## 1. Repository Contents
+## What Models See: Idea Card Examples & Unified Prompt
 
-All prediction artifacts live under [`iclr2027_prospective/`](iclr2027_prospective/) (`~19 MB` total, Git-native, no LFS required):
+Every model saw the exact same **6-section result-free Idea Card** — containing only the research question, what is missing in prior work, core hypothesis, proposed method, validation plan, and risks/limitations, with zero experimental numbers and zero review data.
 
-| File | Description | Sealed SHA-256 |
-| :--- | :--- | :---: |
-| [`predictions_all_33k.csv`](iclr2027_prospective/predictions_all_33k.csv) | Lightweight CSV sorted by `ideasense_rank` across all **33,222** active ICLR 2027 submissions (dual-model scores, percentiles, area ranks, `pred_decision`, `pred_tier`; zero raw text) | Verified |
-| [`predictions_all_33k.jsonl.gz`](iclr2027_prospective/predictions_all_33k.jsonl.gz) | Full gzipped JSONL for all **33,222** active submissions (includes `keywords`, `words`, `prompt_toks`, logits, calibrated probabilities, `top_flaw`) | Verified |
-| [`predictions_cohort_2000.csv`](iclr2027_prospective/predictions_cohort_2000.csv) | Stratified **`n = 2,000`** (`seed = 20261207`) side-by-side CSV across all **6 models** (2 IdeaSense + 4 commercial flagships) | Verified |
-| [`iclr2027_benchmark_cohort_all_models.jsonl`](iclr2027_prospective/iclr2027_benchmark_cohort_all_models.jsonl) | Full per-model metadata on the `n = 2,000` cohort (`api_model_id`, tokens, latency, ranks, dual scores) | Verified |
-| [`evaluate_after_decision.py`](iclr2027_prospective/evaluate_after_decision.py) | Standalone verifier (`Stdlib + NumPy` only) to score this sealed bundle once official Dec-16 decisions release | Verified |
-| [`MANIFEST.json`](iclr2027_prospective/MANIFEST.json) & [`SHA256SUMS.txt`](iclr2027_prospective/SHA256SUMS.txt) | Full system prompts, API parameters, token counts, latency, pre-registered cutoffs, input-card SHA-256 (`26724ef4...`), and file checksums | Timestamp Anchor |
+Below are **3 real Idea Cards** from the evaluation pool across LLMs, interpretability, and reinforcement learning (click to expand the verbatim inputs and all 6 models' pre-decision predictions):
+
+<details>
+<summary>Example 1 | LLMs (<code>Dmtlofg7tK</code>): <em>Efficient Training of Linear Transformers with Block-diagonal Gates</em> — IdeaSense #1,155 / 33,222 (Top 3.5%, <code>Strong Accept</code>)</summary>
+
+- **Pre-decision predictions:** `IdeaSense-27B`: **Accept** (#1,155 / 33,222, Track #81) · `IdeaSense-DSV4Pro`: **Accept** (#1,937) · `Gemini 4 Neon`: **Accept** (0.6425) · `Qwen4-Max`: **Accept** (0.3862) · `GPT-6.2-Astra`: **Accept** (0.3648) · `Claude Opus 5.5`: **Reject** (0.2850)
+
+```markdown
+## Research Question
+Can linear Transformers be trained at scale with general block-diagonal state-transition gates that mix state coordinates within blocks, without restricting blocks to orthogonal families or relying on gate inversion?
+
+## Research Gap
+Prior linear Transformer gates progressed from scalar to diagonal to diagonal-plus-low-rank, but richer state mixing requires block-diagonal transitions. Existing chunk-wise parallel training algorithms assemble chunk-local attention matrices by factorizing gate products, which works for diagonal/DPLR/orthogonal gates but not for general block-diagonal gates; naive inversion-based factorization is costly, numerically unstable, and not always defined. Thus block-diagonal gates have been confined to small scales or restricted block families.
+
+## Core Hypothesis
+A generalized chunk-wise parallel algorithm that hierarchically tiles the chunk-local attention matrix and bypasses gate inversion can make general block-diagonal gated linear Transformers efficiently trainable at scale, enabling richer state dynamics at fixed parameter cost.
+
+## Proposed Method
+Develop a generalized chunk-wise parallel formulation for block-diagonal gates that assembles chunk-local attention matrices without inverting gates, using hierarchical tiling and tensor operations, plus hardware-aware kernels. Instantiate a Block-diagonal Gated Linear Transformer (BGLT) with 16x16 transition blocks represented as Kronecker products of two 4x4 factors to keep parameter count comparable to baselines.
+
+## Validation Plan
+Evaluate BGLT on synthetic state-tracking tasks to assess expressivity of richer block dynamics, and on language modeling at 7B scale against linear Transformer baselines with comparable parameter counts, measuring training efficiency and modeling quality.
+
+## Risks & Limitations
+The hierarchical tiling may introduce overhead or numerical issues; Kronecker-factorized blocks may limit achievable dynamics; hardware kernels may not deliver expected efficiency; gains on synthetic tasks may not transfer to language modeling at scale.
+```
+
+</details>
+
+<details>
+<summary>Example 2 | Interpretability (<code>QXtsuHbshS</code>): <em>Beyond the Lattice: A Graded Representation Hypothesis for LLM Concept Hierarchies</em> — IdeaSense #17,162 / 33,222 (<code>Borderline</code>)</summary>
+
+- **Pre-decision predictions:** `IdeaSense-27B`: **Reject** (#17,162 / 33,222, Track #804, Borderline) · `IdeaSense-DSV4Pro`: **Reject** (#22,221) · `Gemini 4 Neon`: **Reject** (0.4250) · `Qwen4-Max`: **Reject** (0.3320) · `GPT-6.2-Astra`: **Accept** (0.3684) · `Claude Opus 5.5`: **Accept** (0.3200)
+
+```markdown
+## Research Question
+Can hierarchical direction (which of two related concepts is more abstract) be read directly from frozen LLM concept embeddings as a single linear coordinate, without relying on an attribute table or inclusion rule?
+
+## Research Gap
+Prior lattice/linear-representation accounts recover attribute half-spaces but test subsumption against random negatives, conflating relatedness with specificity; their attributes are model-generated and their fixed inclusion rule is sensitive to how attributes are encoded, so the central claim that hierarchy is encoded as a lattice remains untested on curated ontologies and on the harder related-pair orientation question.
+
+## Core Hypothesis
+LLM concept representations encode not only which concepts are related but how abstract each concept is, as a single linear direction; projecting frozen embeddings onto a learned direction yields a scalar grade that approximately preserves taxonomic order along true is-a edges, generalizes to unseen subtrees, and transfers across ontologies.
+
+## Proposed Method
+Define a real-valued grading h(g)=u^T x_g over frozen LLM concept embeddings, requiring h(child)>h(parent) on covers. Learn u from parent-child edges only, without an attribute table or inclusion score. Compare against lattice-style inclusion scoring and PCA pair probes; combine the grade with one relatedness score in a low-parameter hierarchy-supervised model to separate specificity from relatedness.
+
+## Validation Plan
+Evaluate on SNOMED CT (curated attributes) and WordNet. Measure orientation accuracy on held-out is-a edges under parent-grouped and subtree-holdout splits, test generalization to unseen subtrees, cross-ontology transfer without retraining, and two-hop subsumption under subtree holdout; compare against inclusion-rule and PCA-probe baselines.
+
+## Risks & Limitations
+The linear grading may hold only approximately and could fail on multi-inheritance or value-refinement edges; learned direction may overfit to ontology-specific structure and not transfer; orientation accuracy may depend on embedding choice or evaluation split; relatedness and specificity may remain entangled, limiting gains on two-hop subsumption.
+```
+
+</details>
+
+<details>
+<summary>Example 3 | Reinforcement Learning (<code>0eZPOQ9T5r</code>): <em>GA²E: Gradient-Aligned Generalized Advantage Estimation for Adaptive λ Selection</em> — IdeaSense #27,969 / 33,222 (<code>Reject</code>)</summary>
+
+- **Pre-decision predictions:** `IdeaSense-27B`: **Reject** (#27,969 / 33,222, Track #1,660) · `IdeaSense-DSV4Pro`: **Reject** (#28,228) · `Gemini 4 Neon`: **Reject** (0.2940) · `Qwen4-Max`: **Reject** (0.2613) · `GPT-6.2-Astra`: **Reject** (0.2847) · `Claude Opus 5.5`: **Accept** (0.3500)
+
+```markdown
+## Research Question
+How should the GAE trace parameter λ be selected so that it directly improves the quality of the induced policy update, rather than only the statistical quality of the advantage estimator?
+
+## Research Gap
+Existing λ selection is motivated by the bias–variance trade-off of advantage estimation, which characterizes the estimator itself but does not directly characterize the effectiveness of the resulting policy updates; no principled, parameter-free adaptive λ selection criterion tied to policy improvement is available.
+
+## Core Hypothesis
+Selecting λ by maximizing the alignment between the candidate policy gradient induced by that λ and a reference gradient approximating the true policy gradient direction will yield more effective policy updates and reduce sensitivity to manually fixed λ, with gradient alignment theoretically linked to policy improvement.
+
+## Proposed Method
+Reformulate λ selection as maximizing local policy improvement, then reduce it to a first-order gradient-alignment criterion: choose λ whose induced policy gradient has maximal cosine alignment with a reference gradient approximating the true policy gradient. Construct the reference gradient from a low-bias advantage estimator, and use a parameter-free two-stage coarse-to-fine grid search over λ at the rollout level, integrable into PPO-style policy optimization.
+
+## Validation Plan
+Evaluate the adaptive λ selection integrated into PPO on MinAtar and MuJoCo benchmarks, comparing against fixed-λ GAE baselines and assessing robustness across environments and training stages, along with sensitivity to the reference-gradient construction and search granularity.
+
+## Risks & Limitations
+The reference gradient may deviate from the true policy gradient, degrading alignment-based selection; alignment may be noisy or unstable across rollouts; the coarse-to-fine search may add computational overhead; benefits may depend on task characteristics and on integration details with existing policy optimization methods.
+```
+
+</details>
+
+In the `2,000`-paper comparison — and across **`Gemini 4 Neon`'s full `33,222`-paper run** — `Gemini 4 Neon`, `Qwen4-Max`, `GPT-6.2-Astra`, and `Claude Opus 5.5` all received the **exact same Idea Card and the unified prompt below** (up to 24,000 input chars with full thinking enabled and a 4,096-token output budget):
+
+<details>
+<summary>Exact Unified Prompt Sent to All 4 Commercial Models (click to expand)</summary>
+
+**System Prompt:**
+```text
+You are an expert ICLR 2027 Area Chair and Senior Reviewer evaluating a pre-execution research proposal formatted as a standardized 6-section Idea Card (Research Question, Research Gap, Core Idea, Method, Proposed Experimental Plan, and Potential Limitations & Risks; all empirical experimental results, numbers, tables, conclusions, and appendices are strictly withheld). Note that ICLR 2027 uses a 4-point overall rating scale (1=Clear reject, 2=Leaning reject, 3=Leaning accept, 4=Clear accept) with historical acceptance around 27-30% of total submissions (~35% of active non-withdrawn papers). Write a concise structured assessment covering: (1) Strengths, (2) Weaknesses & Methodological Risks, (3) Novelty & Significance, and (4) Methodological Soundness. Then output TWO precise, continuous 4-decimal scores in [0.0000, 1.0000] (avoid coarse 0.1 rounding so fine-grained ranking across submissions is preserved):
+- OVERALL_ACCEPT_PROB: calibrated probability of ICLR 2027 acceptance / overall quality in [0.0000, 1.0000]
+- SOUNDNESS_SCORE: methodological soundness & experimental design rigor in [0.0000, 1.0000]
+End your response with these exact two lines:
+OVERALL_ACCEPT_PROB: <0.xxxx>
+SOUNDNESS_SCORE: <0.xxxx>
+```
+
+**User Prompt:**
+```text
+ICLR 2027 Pre-Execution Research Idea Card (results strictly withheld):
+<Verbatim 6-section Idea Card text shown above>
+```
+
+</details>
 
 ---
 
-## 2. Verified 2026 Retrospective Results (Pre-Execution Benchmarks, Trained on $\le 2025$)
+## What We Output for Every Paper
 
-Before running prospective predictions on ICLR 2027, we evaluated IdeaSense strictly out-of-time on **2026 unseen research proposals** (trained only on $\le 2025$ data, with empirical results removed):
+Open [`iclr2027_prospective/predictions_all_33k.csv`](iclr2027_prospective/predictions_all_33k.csv) to read **5 outputs** for each active submission:
 
-### 2.1 Unseen 2026 Soundness & Quality Prediction (`Sci2026-Binary`, `n = 396`)
+| Output | CSV Column | How to Read It |
+|---|---|---|
+| **Accept / Reject Decision** | `ideasense_pred_decision` | Binary **`Accept`** or **`Reject`** prediction. Matching ICLR 2026's `27.4%` overall acceptance rate, the **Top 35% of active submissions (`11,628` papers, `27.2%` of total submissions)** are predicted `Accept`. |
+| **4-Level Strength Tier** | `ideasense_pred_tier` | Finer grouping into **`Strong Accept`** (Top 5%, highlight/oral potential), **`Accept`** (5%–35%), **`Borderline`** (35%–55%), and **`Reject`** (Bottom 45%). |
+| **Overall Rank & Percentile** | `ideasense_rank` / `ideasense_percentile` | Position across all **33,222** active papers (`1` is highest; `percentile = 95` means the idea ranks ahead of 95% of submissions). |
+| **Within-Field Rank *(check this first)*** | `ideasense_area_rank` | Rank **strictly within the same research track**. Because pure theory and generative-modeling ideas naturally score higher than benchmark/engineering papers when experiments are hidden, comparing within the same track gives the cleanest read. |
+| **Second Independent Model** | `dsv4pro_*` | Independent score, overall/track rank, tier, and decision from `IdeaSense-DSV4Pro` (trained on a completely different open-weight backbone) for cross-checking agreement. |
 
-| Model | Evaluation Mode | ROC-AUC (%) | Top-10% Prec | Top-20% Prec | Bot-20% Rej Prec | Inference Cost |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **`IdeaSense-27B` (`Qwen3.8`, Ser. s1)** | **0-Decode** (1 forward pass) | **80.27%** | **90.0%** | **86.1%** | **91.1%** | ~0.02 s/paper, 0 out toks |
-| **`IdeaSense-27B-DSV4Pro`** | **0-Decode** (1 forward pass) | **80.20%** | — | — | — | ~0.02 s/paper, 0 out toks |
-| **`IdeaSense-8B`** | **0-Decode** (1 forward pass) | **79.41%** | — | — | — | 8B weights, 0 out toks |
-| `Gemini 4 Neon` | Reasoning API | 79.39% | — | — | — | Commercial reasoning API |
-| `Qwen4-Max` | Reasoning API | 76.33% | — | — | — | Commercial reasoning API |
-| `GPT-6.2-Astra` | Reasoning API | 70.91% | — | — | — | Commercial reasoning API |
-| `Claude Opus 5.5` | Reasoning API | 65.93% | — | — | — | Commercial reasoning API |
-
-- **Additional 2026 Verified Metrics (`IdeaSense-27B`)**:
-  - **Best-of-N Idea Selection (`Sci2026`)**: BoN@8 = **83.12%**, BoN@16 = **86.74%**, BoN@32 = **87.29%**.
-  - **Cross-Domain Zero-Shot (`BioTransfer-2026`)**: **60.99%** ROC-AUC on unseen 2026 biomedical proposals despite training exclusively on CS/AI ideas.
-  - **4-Benchmark Continuous Composite (`TF-Cont-Macro-4`: Arena + SameGen-4P + Sci2026 + RINO-277)**: `IdeaSense-27B` achieves **66.03%** (#1 overall; TOST-equivalent to `Gemini 4 Neon` 65.98% within $\pm 3.0\text{ pp}$, $p_{\text{TOST}} = 0.0339$), outperforming `Qwen4-Max` (64.40%), `IdeaSense-8B` (64.32%), `GPT-6.2-Astra` (62.74%), and `Claude Opus 5.5` (59.57%).
-- **ICLR 2027 Throughput Comparison**: On 8×H100 GPUs, `IdeaSense-27B` scored all **33,222** ICLR 2027 cards in **632.3s (10.5 min)** (`IdeaSense-DSV4Pro`: **638.7s**), whereas evaluating just the **2,000-paper** cohort across the 4 commercial flagships consumed **22.33M total tokens** (`17.25–50.44 s/paper`).
-
----
-
-## 3. ICLR 2027 Pre-Decision Prediction Distribution (`N = 33,222`)
-
-### 3.1 Submission Pool & Why We Cut Off at Active Top 35%
-
-ICLR 2027 received **42,762** registered submissions. Prior to scoring, **7,335** papers were withdrawn and **2,204** were desk-rejected (`22.3%` pre-screened out), leaving **33,223** active submissions (`33,222` extracted cleanly; 1 unreadable PDF excluded).
-
-For ICLR 2027, the Program Chairs replaced the historical 1–10 overall rating with a discrete **4-point scale** (`1 = Clear reject`, `2 = Leaning reject`, `3 = Leaning accept`, `4 = Clear accept`), with heavy clustering around `2` and no global hard cutoff. Because predicting the **Top 35.0% of the Active pool (`11,628 / 33,222`)** as `Accept` corresponds to **`~27.2%` of all `42,762` registered submissions** — closely matching ICLR 2026's historical `27.4%` acceptance rate — we pre-register **`Top 35.0%` (`Accept`)** symmetrically across all models alongside continuous ranks and a 4-tier breakdown.
-
-### 3.2 Continuous Score Summary & Cross-Backbone Consensus (`N = 33,222`)
-
-| Model | Mean ± Std | Min / P10 | Median | P65 (Top-35% Bar) | P95 (Top-5% Bar) | Max |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`IdeaSense-27B` (`Qwen3.8`)** | `+0.680 ± 0.660` | `-3.228 / -0.119` | `+0.724` | **`+0.929`** | **`+1.683`** | `+3.119` |
-| **`IdeaSense-27B-DSV4Pro`** | `+0.776 ± 0.601` | `-3.184 / +0.068` | `+0.818` | **`+1.007`** | **`+1.665`** | `+2.612` |
-
-- **Cross-Backbone Agreement (all 33,222 papers)**: **Spearman $\rho = 0.8230$**, **Pearson $r = 0.8531$**, with **`74.8%` (`8,694 / 11,628`)** overlap in the predicted `Accept` set despite using two distinct 27B base architectures.
-
-### 3.3 Pre-Registered 4-Tier Distribution (`N = 33,222`)
-
-| Predicted Tier (`pred_tier`) | Percentile Band | Count (Share) | `pred_decision` | `IdeaSense-27B` Score Range | `DSV4Pro` Score Range |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| `Strong Accept / Oral-Spotlight Candidate` | Top 5% | `1,661` (`5.0%`) | `Accept` | `[+1.683, +3.119]` | `[+1.666, +2.612]` |
-| `Accept` | Top 5%–35% | `9,967` (`30.0%`) | `Accept` | `[+0.929, +1.683]` | `[+1.007, +1.665]` |
-| `Borderline / AC Discretion` | Top 35%–55% | `6,644` (`20.0%`) | `Reject` | `[+0.655, +0.929]` | `[+0.757, +1.007]` |
-| `Reject` | Bottom 45% | `14,950` (`45.0%`) | `Reject` | `[-3.228, +0.655]` | `[-3.184, +0.757]` |
-
-### 3.4 Predicted Accept Share Across Major Research Areas (Top 12 of 21 `primary_area`s)
-
-| Primary Area | Papers (`Share`) | `IdeaSense-27B` Mean | `IdeaSense-27B` Top-35% | `DSV4Pro` Top-35% |
-| :--- | :---: | :---: | :---: | :---: |
-| Foundation or frontier models, including LLMs | `5,476` (`16.5%`) | `+0.733` | `38.5%` | `36.5%` |
-| Applications to CV, audio, language, & other modalities | `3,723` (`11.2%`) | `+0.665` | `31.3%` | `32.2%` |
-| Alignment, fairness, safety, privacy, & societal | `2,602` (`7.8%`) | `+0.537` | `24.4%` | `22.1%` |
-| Datasets and benchmarks | `2,460` (`7.4%`) | `+0.457` | `17.4%` | `12.4%` |
-| Generative models | `2,169` (`6.5%`) | `+0.964` | `54.8%` | `53.1%` |
-| Reinforcement learning | `1,941` (`5.8%`) | `+0.719` | `38.4%` | `32.4%` |
-| Unsupervised / self-supervised / supervised rep. learning | `1,638` (`4.9%`) | `+0.470` | `25.0%` | `26.7%` |
-| Applications to physical sciences (physics, chem, bio) | `1,600` (`4.8%`) | `+0.635` | `31.8%` | `34.2%` |
-| Applications to robotics, autonomy, planning | `1,573` (`4.7%`) | `+0.664` | `32.5%` | `21.7%` |
-| Interpretability and explainable AI | `1,416` (`4.3%`) | `+0.709` | `40.0%` | `41.4%` |
-| Optimization | `1,347` (`4.1%`) | `+0.763` | `43.4%` | `54.1%` |
-| Learning theory | `1,170` (`3.5%`) | `+1.355` | `73.8%` | `79.3%` |
-
-> **Transparency Note on Track Calibration:** Scoring pure *pre-execution* mathematical/generative ideas naturally assigns higher absolute soundness scores to formal theory and generative modeling than to `datasets and benchmarks` (where value depends heavily on post-execution curation scale that is withheld from the Idea Card). For within-track comparison, both CSV/JSONL files also provide **`area_rank` and `area_percentile`** within each paper's `primary_area`, and post-decision evaluation reports **per-area ROC-AUC**.
-
-### 3.5 Commercial Flagship Score Distributions on the `n = 2,000` Cohort
-
-All 4 commercial APIs received the full un-truncated Idea Card (`<= 4,285` chars vs `24,000` cap), an ICLR 2027 Area Chair prompt aware of the 4-point scale, native thinking tokens (unthrottled), and `4096/8192` token budgets:
-
-| Commercial Model | Coverage | `OVERALL_ACCEPT_PROB` Mean ± Std (`P10 / Med / P90`) | Unique Values | `SOUNDNESS_SCORE` Mean | $\rho$ vs `IdeaSense-27B` | Total Tokens / Mean Latency |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`Gemini 4 Neon`** | `2000/2000` | `0.415 ± 0.121` (`0.248 / 0.415 / 0.584`) | `242` | `0.589` | **`+0.577`** | `3.42M` / `42.5 s` |
-| **`Qwen4-Max`** | `2000/2000` | `0.308 ± 0.060` (`0.232 / 0.318 / 0.362`) | `410` | `0.538` | `+0.477` | `8.67M` / `50.4 s` |
-| **`GPT-6.2-Astra`** | `2000/2000` | `0.338 ± 0.048` (`0.278 / 0.346 / 0.386`) | `359` | `0.622` | `+0.441` | `2.47M` / `17.3 s` |
-| **`Claude Opus 5.5`** | `1996/2000` | `0.302 ± 0.064` (`0.220 / 0.285 / 0.385`) | `97` | `0.522` | `+0.214` | `7.77M` / `41.7 s` |
-
-Notice how `GPT-6.2-Astra` compresses `74.5%` of papers into `[0.30, 0.40)` and `Claude Opus 5.5` clusters heavily onto discrete ties (`97` unique values across `1,996` papers), whereas `Gemini 4 Neon` maintains a wide continuous spread (`std = 0.121`) — closely mirroring their relative behavior on 2026 benchmarks. Using relative quantile cutoffs (`Top 35%`) eliminates threshold-offset bias across models.
-
----
-
-## 4. How to Judge Prediction Accuracy After December 16, 2026
-
-### 4.1 Setting Realistic Expectations (Why No Pre-Execution Model Hits 100%)
-
-1. **Results & Execution Are Withheld**: Two papers with nearly identical initial ideas can diverge dramatically depending on execution quality, ablation rigor, scaling compute, bug-free baselines, and rebuttal responsiveness — none of which exist in a pre-execution Idea Card.
-2. **Inherent Peer-Review Stochasticity**: As established in the NeurIPS 2014 and 2021 randomized review consistency experiments, even two independent committees of **human experts reading complete papers with full empirical results** disagree on **~25%–50%** of borderline accept/reject decisions. Under ICLR 2027's discrete 4-point scale, the `2.33–2.67` borderline zone is especially sensitive to Area Chair calibration.
-
-Consequently, a pre-execution predictor should **never** be judged as a deterministic binary oracle on individual borderline papers. Instead, accuracy should be judged along **four objective, pre-registered criteria**:
-
-### 4.2 Exact Verification Commands & Evaluation Rubric
-
-Once official ICLR 2027 decisions (`Accept` / `Reject` / `Oral` / `Spotlight` / `Poster`) are public after **2026-12-16**:
+Look up any submission by OpenReview `forum` ID:
 
 ```bash
-# 1. Verify bit-for-bit integrity against our Dec-7 pre-decision SHA-256 seal
+grep "YOUR_FORUM_ID" iclr2027_prospective/predictions_all_33k.csv              # IdeaSense dual-model full 33k predictions
+grep "YOUR_FORUM_ID" iclr2027_prospective/predictions_gemini4neon_all33k.csv   # Gemini 4 Neon full 33k predictions
+```
+
+You can inspect `Gemini 4 Neon`'s full-pool score, overall/within-field rank, and Top-35% decision for any of the 33,222 active submissions in [`iclr2027_prospective/predictions_gemini4neon_all33k.csv`](iclr2027_prospective/predictions_gemini4neon_all33k.csv), while side-by-side predictions from all 6 models on the representative `2,000`-paper sample are stored in [`iclr2027_prospective/predictions_cohort_2000.csv`](iclr2027_prospective/predictions_cohort_2000.csv).
+
+---
+
+## How to Judge Accuracy After Dec 16, 2026
+
+**No model can predict 100% of decisions without seeing experiments.** Strong ideas can falter during execution, while modest ideas can win reviewers over with thorough empirical validation; famous NeurIPS consistency experiments even showed that independent **human committees reading full papers** disagree **25%–50%** of the time on borderline manuscripts.
+
+After Dec 16, evaluate these predictions on **4 direct criteria**:
+
+1. **Monotonic Acceptance Across the 4 Tiers**
+   Compute the true acceptance rate inside each predicted tier. If real acceptance decreases cleanly as **`Strong Accept > Accept > Borderline > Reject`**, the predictions separate signal from noise; if all four tiers sit near ~35%, they failed.
+2. **Pairwise Ranking Accuracy (`ROC-AUC`)**
+   Take one truly accepted paper and one truly rejected paper at random: **`ROC-AUC` is the probability the model ranks the accepted paper higher.** `50%` equals random guessing; **`60%+`** from result-free Idea Cards represents real signal, and **`65%+`** is strong.
+3. **Top-Tail and Bottom-Tail Precision**
+   Check how often **Top 5% / Top 10%** picks are accepted (and how strongly they enrich `Oral / Spotlight` papers), and whether the vast majority of **Bottom 20%** predictions are rejected.
+4. **Fair Comparison Against Commercial Models *(Rank Only, No Scale Bias)***
+   Commercial APIs differ dramatically in calibration — some score almost every submission below `0.5`, making a raw `0.5` threshold unfair. Compare every model strictly on: **① pairwise ranking accuracy (`ROC-AUC`)**, and **② each model's own Top-35% shortlist** to see who captures more true acceptances.
+
+Verify the Dec 7 seal and score all criteria locally once official decisions are released:
+
+```bash
 cd iclr2027_prospective
-shasum -a 256 -c SHA256SUMS.txt
-
-# 2. Run independent post-decision evaluation across all 33k papers and the n=2,000 common cohort
-python3 evaluate_after_decision.py --decisions-jsonl <official_decisions.jsonl> --bundle-dir .
-```
-
-| Evaluation Axis | Metric | Random Baseline | Meaningful Pre-Execution Signal | Strong Result (Result-Free Conference Prediction) |
-| :--- | :--- | :---: | :---: | :---: |
-| **1. Global Ranking (Primary)** | `ROC-AUC` & `PR-AUC` across decided active papers | `50.0%` AUC | **`60%–64%` ROC-AUC** | **`>= 65%` ROC-AUC** |
-| **2. Top-Slice Enrichment** | `Top-5% / 10% / 20%` Accept Lift & Oral/Spotlight Lift | `1.00×` | **`>= 1.25×` Accept Lift**; **`>= 1.4×` Oral/Spot Lift** | **`>= 1.35×` Accept Lift**; **`>= 1.7×` Oral/Spot Lift** |
-| **3. Monotonic Tier Calibration** | Actual accept rate across our 4 pre-registered tiers | Flat across tiers | Strictly monotonic: `Reject < Borderline < Accept < Strong Accept` | **Large gap (>15–20 pp)** between `Strong Accept` and `Reject` |
-| **4. Pre-Registered Cutoff & Fairness** | `Accuracy / F1` at `Top 35%` + **Within-Area AUC** + **`n=2,000` Head-to-Head vs 4 Frontier LLMs** | ~54% acc (at 35% cutoff) | Competitive with commercial LLMs; positive per-area AUC across most tracks | **Matches or beats frontier reasoning APIs** with **0 output tokens** and **~1,000× faster inference** |
-
----
-
-## 5. Look Up Any Submission
-
-You can immediately look up any ICLR 2027 active submission by OpenReview `forum` ID or paper `number`:
-
-```bash
-grep "YOUR_FORUM_ID" iclr2027_prospective/predictions_all_33k.csv
-```
-
-Or in Python:
-
-```python
-import pandas as pd
-df = pd.read_csv("iclr2027_prospective/predictions_all_33k.csv")
-print(df[df["id"] == "YOUR_FORUM_ID"].T)
+shasum -a 256 -c SHA256SUMS.txt                                        # 1. Confirm Dec 7 base predictions are unchanged
+shasum -a 256 -c SHA256SUMS_2026-12-08_ADDENDUM.txt                    # 2. Confirm Dec 8 Gemini 33k addendum is unchanged
+python3 evaluate_after_decision.py --decisions-jsonl <official.jsonl>  # 3. Compute all 4 criteria across all 6 models
 ```
 
 ---
 
-## Citation & License
+## Track Record: Closed-Book Test on Unseen 2026 Papers
 
-Released under the [MIT License](LICENSE). Full paper and training/inference codebase will follow in this repository.
+All models were trained strictly on **2025 and earlier papers**, then tested on completely unseen **2026 papers** with all empirical results removed:
+
+![2026 Closed-Book Track Record](assets/fig1_2026_track_record.png)
+
+- **80.3% pairwise ranking accuracy:** Across 396 unseen 2026 papers, `IdeaSense-27B` reaches **80.3%** (`IdeaSense-DSV4Pro`: **80.2%**), ahead of `Gemini 4 Neon` (79.4%), `Qwen4-Max` (76.3%), `GPT-6.2-Astra` (70.9%), and `Claude Opus 5.5` (65.9%).
+- **Consistent at both extremes:** **90%** of its Top-10% picks were genuinely high-rated works, and **91%** of its Bottom-20% rejections were genuine rejects.
+- **~2,000× faster per paper:** `IdeaSense` scores directly without generating review text, finishing all **33,222** ICLR 2027 submissions in **10.5 minutes** on 8×H100 (`~0.02s/paper`). On the exact same `33,222` submissions, `Gemini 4 Neon` consumed **`59.11M` tokens** at **`43.0s/paper`**, while the other three commercial APIs consumed `18.91M` tokens at `17–50s/paper` across just the `2,000`-paper sample.
+
+---
+
+## Snapshot of the Sealed ICLR 2027 Predictions
+
+Out of **42,762** initial ICLR 2027 submissions, **7,335** were withdrawn and **2,204** were desk-rejected before review, leaving **33,222** active papers (`1` corrupted PDF excluded).
+
+![ICLR 2027 Pre-Decision Distribution](assets/fig2_iclr2027_distribution.png)
+
+The two distinct 27B architectures agree closely across all 33,222 papers: their Top-35% `Accept` shortlists overlap **74.8%** (overall rank correlation `0.823`).
+
+In our **Dec 8 full-33k commercial addendum**, `Gemini 4 Neon` scored **`33,221 / 33,222` active submissions (`99.997%`)** (only the biosecurity benchmark `LKQ4con2iF` was blocked by its upstream `SAFETY` filter). Across all 33,221 papers, `Gemini 4 Neon` and `IdeaSense-27B` correlate at **`0.574`** with **`61.7%`** Top-35% `Accept` overlap (`7,177` shared papers).
+
+On the **2,000 identical Idea Cards**, commercial models distribute their probabilities very differently:
+
+![6-Model Comparison on 2,000 Sample Papers](assets/fig3_model_comparison_2000.png)
+
+`GPT-6.2-Astra` concentrates three-quarters of submissions inside `[0.30, 0.40)`. `Claude Opus 5.5` assigns many tied values (`97` unique scores across `1,996` papers) and returned empty upstream safety-filter responses on **4 biosecurity/attack papers** (recorded honestly as `null`, `1,996/2,000`). `Gemini 4 Neon` spreads scores cleanly and aligns closest with IdeaSense (`0.58` rank correlation) — confirming why symmetric Top-35% ranking is the only fair comparison rule.
+
+---
+
+<details>
+<summary>Full File Inventory & Technical Notes (for researchers & reproducibility)</summary>
+
+- [`iclr2027_prospective/predictions_all_33k.csv`](iclr2027_prospective/predictions_all_33k.csv) & [`predictions_all_33k.jsonl.gz`](iclr2027_prospective/predictions_all_33k.jsonl.gz): Full 33,222 active submissions
+- [`iclr2027_prospective/predictions_cohort_2000.csv`](iclr2027_prospective/predictions_cohort_2000.csv) & [`iclr2027_benchmark_cohort_all_models.jsonl`](iclr2027_prospective/iclr2027_benchmark_cohort_all_models.jsonl): Stratified `n=2,000` 6-model cohort (with real API model IDs, token counts, and latencies)
+- [`iclr2027_prospective/predictions_gemini4neon_all33k.csv`](iclr2027_prospective/predictions_gemini4neon_all33k.csv), [`iclr2027_gemini4neon_all33k_predictions.jsonl.gz`](iclr2027_prospective/iclr2027_gemini4neon_all33k_predictions.jsonl.gz) & [`gemini4neon_33k_summary.json`](iclr2027_prospective/gemini4neon_33k_summary.json): Dec 8 addendum with full-33k `Gemini 4 Neon` predictions (`33,221/33,222`) and summary metadata
+- [`iclr2027_prospective/MANIFEST.json`](iclr2027_prospective/MANIFEST.json), [`SHA256SUMS.txt`](iclr2027_prospective/SHA256SUMS.txt) & [`SHA256SUMS_2026-12-08_ADDENDUM.txt`](iclr2027_prospective/SHA256SUMS_2026-12-08_ADDENDUM.txt): Full prompts, settings, input-card archive hash (`26724ef4...`), and Dec 7 / Dec 8 checksum seals
+- Technical note: `IdeaSense-27B` uses a single forward pass with 0 generated tokens; on our 4-benchmark continuous test suite (`TF-Cont-Macro-4`), it averages `66.03%`, statistically equivalent (`±3.0 pp` TOST, `p=0.0339`) to `Gemini 4 Neon` (`65.98%`). Full paper and training/inference code coming soon.
+
+</details>
+
+Released under the [MIT License](LICENSE).
