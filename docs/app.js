@@ -37,7 +37,7 @@
       sealSecTitle: "放榜前独立封存（可本地验真）",
       sealSecBody: "所有预测均于 2026 年 12 月 16 日官方放榜前锁定并通过 SHA-256 公开存证，仓库内不含任何实验结果或评审信息：",
       modelsSecTitle: "4 套全量模型与切分口径",
-      modelsSecBody: "为消除各模型打分松紧差异，统一按各自在审池前 35%（约占总投稿 27.2%）划为 Accept，前 5% 为 Strong Accept，35%–55% 为 Borderline，后 45% 为 Reject。",
+      modelsSecBody: "为消除各模型打分松紧差异，统一按各自在审池前 35%（约占总投稿 27.2%）划为录用、后 65% 为拒稿（底层封存排名与 35% 切分线完全不变）。界面细分展示 5 档：前 5% 为 Strong Accept、5%–25% 为 Accept、25%–35% 为 Weak Accept（偏录用）、35%–55% 为 Weak Reject（偏拒稿）、后 45% 为 Reject。",
       tracksSecTitle: "按 21 个研究领域浏览（点击任意一行筛选）",
       thArea: "研究领域",
       thCount: "篇数",
@@ -79,7 +79,7 @@
       sealSecTitle: "Timestamped SHA-256 Seals (Independently Verifiable)",
       sealSecBody: "Every prediction was publicly sealed before Dec 16, 2026 official decisions with zero experimental outcomes or review scores:",
       modelsSecTitle: "4 Full-Pool Models & Symmetric Cutoff",
-      modelsSecBody: "To remove calibration offsets, every model uses its own Top 35% active rank (~27.2% of total submissions) as Accept: Strong Accept (Top 5%), Accept (5–35%), Borderline (35–55%), Reject (Bottom 45%).",
+      modelsSecBody: "To remove calibration offsets, every model uses its own Top 35% active rank (~27.2% of total submissions) as Accept and Bottom 65% as Reject (sealed ranks and the 35% cutoff are unchanged): Strong Accept (Top 5%), Accept (5–25%), Weak Accept (25–35%, Accept-leaning), Weak Reject (35–55%, Reject-leaning), Reject (Bottom 45%).",
       tracksSecTitle: "Browse All 21 Primary Areas (click any row to filter)",
       thArea: "Primary Area",
       thCount: "Active",
@@ -109,18 +109,21 @@
     return Math.max(2, Math.min(100, 100.0 * (1.0 - (rank - 1) / Math.max(1, total)))).toFixed(1);
   }
 
-  function badgeClass(tierIdx) {
-    if (tierIdx === 0) return "badge-strong";
-    if (tierIdx === 1) return "badge-accept";
-    if (tierIdx === 2) return "badge-border";
-    return "badge-reject";
-  }
-
-  function barColor(tierIdx) {
-    if (tierIdx === 0) return "var(--accent)";
-    if (tierIdx === 1) return "var(--moss)";
-    if (tierIdx === 2) return "var(--ochre)";
-    return "rgba(24, 23, 21, 0.25)";
+  function displayTier(tierIdx, rank, total) {
+    if (tierIdx === 0) {
+      return { label: "Strong Accept", cls: "badge-strong", color: "var(--accent)" };
+    }
+    if (tierIdx === 1) {
+      const frac = rank / Math.max(1, total);
+      if (frac > 0.25) {
+        return { label: "Weak Accept", cls: "badge-weak-accept", color: "var(--sage)" };
+      }
+      return { label: "Accept", cls: "badge-accept", color: "var(--moss)" };
+    }
+    if (tierIdx === 2) {
+      return { label: "Weak Reject", cls: "badge-weak-reject", color: "var(--ochre)" };
+    }
+    return { label: "Reject", cls: "badge-reject", color: "rgba(24, 23, 21, 0.25)" };
   }
 
   function applyLang() {
@@ -158,9 +161,7 @@
   function renderRowItem(r) {
     const [fid, num, title, areaIdx, , , v26] = r;
     const isSel = fid === selectedForum ? "selected" : "";
-    const isAcc = v26[3] <= 1;
-    const cls = badgeClass(v26[3]);
-    const label = DB.tiers[v26[3]];
+    const tier = displayTier(v26[3], v26[0], DB.rows.length);
     return `
       <div class="hist-row ${isSel}" data-forum="${esc(fid)}">
         <div class="hist-row-left">
@@ -169,7 +170,7 @@
         </div>
         <div class="hist-row-right mono">
           <span>#${v26[0].toLocaleString()}</span>
-          <span class="mini-badge ${cls}">${esc(label)}</span>
+          <span class="mini-badge ${tier.cls}">${esc(tier.label)}</span>
         </div>
       </div>
     `;
@@ -217,9 +218,8 @@
         </div>
       `;
     }
-    const tierName = DB.tiers[tierIdx] || "Reject";
+    const tier = displayTier(tierIdx, rank, total);
     const pct = fillPct(areaRank, areaTotal);
-    const col = barColor(tierIdx);
     return `
       <div class="model-row">
         <div class="model-row-top">
@@ -228,10 +228,10 @@
             <span>${esc(t("inAreaLabel"))} <strong>#${areaRank.toLocaleString()}</strong>/${areaTotal.toLocaleString()} (${topPctStr(areaRank, areaTotal)})</span>
             <span>${esc(t("globalLabel"))} #${rank.toLocaleString()}</span>
             ${extra ? `<span>${esc(extra)}</span>` : ""}
-            <span class="mini-badge ${badgeClass(tierIdx)}">${esc(tierName)}</span>
+            <span class="mini-badge ${tier.cls}">${esc(tier.label)}</span>
           </div>
         </div>
-        <div class="hair-track"><div class="hair-fill" style="width:${pct}%;background:${col};"></div></div>
+        <div class="hair-track"><div class="hair-fill" style="width:${pct}%;background:${tier.color};"></div></div>
       </div>
     `;
   }
@@ -262,14 +262,14 @@
     if (vdsv[3] <= 1) accCnt++;
     if (vgem) { validCnt = 4; if (vgem[3] <= 1) accCnt++; }
 
-    const primaryTier = DB.tiers[v26[3]] || "Reject";
+    const primaryTier = displayTier(v26[3], v26[0], totalN);
     $("verdictStrip").innerHTML = `
       <div>
         <div class="verdict-num">${esc(topPctStr(v26[2], areaTotal))}</div>
         <div class="verdict-cap">${esc(I18N[lang].verdictCapFmt(v26[2], areaTotal, v26[0], totalN))}</div>
       </div>
       <div class="verdict-right">
-        <span class="badge ${badgeClass(v26[3])}">${esc(primaryTier)}</span>
+        <span class="badge ${primaryTier.cls}">${esc(primaryTier.label)}</span>
         <span class="verdict-consensus">${esc(I18N[lang].consensusFmt(accCnt, validCnt))}</span>
       </div>
     `;
