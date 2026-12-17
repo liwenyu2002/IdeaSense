@@ -383,6 +383,22 @@ body {
 .badge-border { background: var(--ochre-soft); color: var(--ochre); }
 .badge-weak-reject { background: var(--ochre-soft); color: var(--ochre); }
 .badge-reject { background: rgba(24, 23, 21, 0.06); color: var(--muted); }
+.badge-official-accept {
+  background: var(--moss);
+  color: #FAF8F4;
+}
+.badge-official-reject {
+  background: transparent;
+  color: var(--ink-2);
+  border: 1px solid var(--line-strong);
+}
+.verdict-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
 
 .verdict-consensus {
   font-size: 12px;

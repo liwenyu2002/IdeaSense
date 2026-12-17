@@ -1,0 +1,483 @@
+{
+  "verification_date": "2026-12-17",
+  "sha256_seals_verified": {
+    "SHA256SUMS.txt": true,
+    "SHA256SUMS_2026-12-08_ADDENDUM.txt": true,
+    "SHA256SUMS_2026-12-08_INCL2026_ADDENDUM.txt": true
+  },
+  "decided_matched_n": 32950,
+  "official_accept_n": 10895,
+  "official_reject_n": 22055,
+  "official_accept_rate_pct": 33.07,
+  "decision_breakdown_all": {
+    "Accept": 10876,
+    "Reject": 22056,
+    "Conditional Accept": 19
+  },
+  "full_pool_4_models": [
+    {
+      "model": "IdeaSense-27B-incl2026",
+      "n": 32950,
+      "roc_auc_pct": 66.76,
+      "clear_auc_pct": 74.23,
+      "clear_n": 18363,
+      "extreme_auc_pct": 86.22,
+      "extreme_n": 2647,
+      "pr_auc_pct": 47.78,
+      "spearman_rating": 0.3533,
+      "balanced_acc_pct": 60.79,
+      "raw_acc_pct": 64.61,
+      "f1_pct": 48.06,
+      "top5_accept_pct": 59.32,
+      "top5_lift": 1.79,
+      "top10_accept_pct": 56.51,
+      "top20_accept_pct": 51.2,
+      "bot20_reject_pct": 85.46,
+      "bot10_reject_pct": 90.32,
+      "tiers_5": [
+        {
+          "tier": "Strong Accept (Top 5%)",
+          "n": 1651,
+          "official_accept_pct": 59.36,
+          "mean_rating": 2.677
+        },
+        {
+          "tier": "Accept (5-25%)",
+          "n": 6604,
+          "official_accept_pct": 46.61,
+          "mean_rating": 2.529
+        },
+        {
+          "tier": "Weak Accept (25-35%)",
+          "n": 3300,
+          "official_accept_pct": 40.52,
+          "mean_rating": 2.449
+        },
+        {
+          "tier": "Weak Reject (35-55%)",
+          "n": 6593,
+          "official_accept_pct": 35.78,
+          "mean_rating": 2.379
+        },
+        {
+          "tier": "Reject (Bottom 45%)",
+          "n": 14802,
+          "official_accept_pct": 21.22,
+          "mean_rating": 2.151
+        }
+      ]
+    },
+    {
+      "model": "Gemini 4 Neon",
+      "n": 32949,
+      "roc_auc_pct": 64.82,
+      "clear_auc_pct": 71.39,
+      "clear_n": 18362,
+      "extreme_auc_pct": 84.33,
+      "extreme_n": 2647,
+      "pr_auc_pct": 45.28,
+      "spearman_rating": 0.3075,
+      "balanced_acc_pct": 59.47,
+      "raw_acc_pct": 63.44,
+      "f1_pct": 46.35,
+      "top5_accept_pct": 54.64,
+      "top5_lift": 1.65,
+      "top10_accept_pct": 50.94,
+      "top20_accept_pct": 48.29,
+      "bot20_reject_pct": 84.31,
+      "bot10_reject_pct": 87.95,
+      "tiers_5": [
+        {
+          "tier": "Strong Accept (Top 5%)",
+          "n": 1655,
+          "official_accept_pct": 54.5,
+          "mean_rating": 2.618
+        },
+        {
+          "tier": "Accept (5-25%)",
+          "n": 6610,
+          "official_accept_pct": 45.01,
+          "mean_rating": 2.492
+        },
+        {
+          "tier": "Weak Accept (25-35%)",
+          "n": 3296,
+          "official_accept_pct": 40.26,
+          "mean_rating": 2.436
+        },
+        {
+          "tier": "Weak Reject (35-55%)",
+          "n": 6594,
+          "official_accept_pct": 36.31,
+          "mean_rating": 2.392
+        },
+        {
+          "tier": "Reject (Bottom 45%)",
+          "n": 14794,
+          "official_accept_pct": 22.28,
+          "mean_rating": 2.172
+        }
+      ]
+    },
+    {
+      "model": "IdeaSense-27B (<=2025)",
+      "n": 32950,
+      "roc_auc_pct": 61.74,
+      "clear_auc_pct": 67.69,
+      "clear_n": 18363,
+      "extreme_auc_pct": 79.31,
+      "extreme_n": 2647,
+      "pr_auc_pct": 42.36,
+      "spearman_rating": 0.2543,
+      "balanced_acc_pct": 57.75,
+      "raw_acc_pct": 61.92,
+      "f1_pct": 44.1,
+      "top5_accept_pct": 47.78,
+      "top5_lift": 1.45,
+      "top10_accept_pct": 46.22,
+      "top20_accept_pct": 44.6,
+      "bot20_reject_pct": 80.71,
+      "bot10_reject_pct": 84.31,
+      "tiers_5": [
+        {
+          "tier": "Strong Accept (Top 5%)",
+          "n": 1653,
+          "official_accept_pct": 47.67,
+          "mean_rating": 2.563
+        },
+        {
+          "tier": "Accept (5-25%)",
+          "n": 6603,
+          "official_accept_pct": 43.01,
+          "mean_rating": 2.479
+        },
+        {
+          "tier": "Weak Accept (25-35%)",
+          "n": 3296,
+          "official_accept_pct": 40.08,
+          "mean_rating": 2.422
+        },
+        {
+          "tier": "Weak Reject (35-55%)",
+          "n": 6593,
+          "official_accept_pct": 34.25,
+          "mean_rating": 2.354
+        },
+        {
+          "tier": "Reject (Bottom 45%)",
+          "n": 14805,
+          "official_accept_pct": 24.91,
+          "mean_rating": 2.204
+        }
+      ]
+    },
+    {
+      "model": "IdeaSense-DSV4Pro (<=2025)",
+      "n": 32950,
+      "roc_auc_pct": 60.67,
+      "clear_auc_pct": 66.45,
+      "clear_n": 18363,
+      "extreme_auc_pct": 78.35,
+      "extreme_n": 2647,
+      "pr_auc_pct": 41.31,
+      "spearman_rating": 0.2354,
+      "balanced_acc_pct": 56.6,
+      "raw_acc_pct": 60.9,
+      "f1_pct": 42.62,
+      "top5_accept_pct": 48.09,
+      "top5_lift": 1.45,
+      "top10_accept_pct": 44.76,
+      "top20_accept_pct": 42.87,
+      "bot20_reject_pct": 80.29,
+      "bot10_reject_pct": 84.19,
+      "tiers_5": [
+        {
+          "tier": "Strong Accept (Top 5%)",
+          "n": 1653,
+          "official_accept_pct": 48.03,
+          "mean_rating": 2.568
+        },
+        {
+          "tier": "Accept (5-25%)",
+          "n": 6605,
+          "official_accept_pct": 41.04,
+          "mean_rating": 2.446
+        },
+        {
+          "tier": "Weak Accept (25-35%)",
+          "n": 3296,
+          "official_accept_pct": 38.8,
+          "mean_rating": 2.419
+        },
+        {
+          "tier": "Weak Reject (35-55%)",
+          "n": 6592,
+          "official_accept_pct": 35.19,
+          "mean_rating": 2.368
+        },
+        {
+          "tier": "Reject (Bottom 45%)",
+          "n": 14804,
+          "official_accept_pct": 25.61,
+          "mean_rating": 2.212
+        }
+      ]
+    }
+  ],
+  "paired_bootstrap_is26_vs_gem4": {
+    "n": 32949,
+    "bootstrap_b": 1000,
+    "delta_auc_pp": 1.94,
+    "ci95_lo_pp": 1.35,
+    "ci95_hi_pp": 2.52,
+    "p_boot_upper": 0.001
+  },
+  "cohort_2000_7_models": [
+    {
+      "model": "IdeaSense-27B-incl2026",
+      "n": 1978,
+      "roc_auc_pct": 65.65,
+      "clear_auc_pct": 73.08,
+      "pr_auc_pct": 45.56,
+      "balanced_acc_pct": 61.05,
+      "f1_pct": 48.01,
+      "spearman_rating": 0.3388
+    },
+    {
+      "model": "Gemini 4 Neon",
+      "n": 1978,
+      "roc_auc_pct": 63.11,
+      "clear_auc_pct": 68.09,
+      "pr_auc_pct": 41.91,
+      "balanced_acc_pct": 58.74,
+      "f1_pct": 45.01,
+      "spearman_rating": 0.2722
+    },
+    {
+      "model": "IdeaSense-27B (<=2025)",
+      "n": 1978,
+      "roc_auc_pct": 60.29,
+      "clear_auc_pct": 64.83,
+      "pr_auc_pct": 39.84,
+      "balanced_acc_pct": 56.78,
+      "f1_pct": 42.46,
+      "spearman_rating": 0.2118
+    },
+    {
+      "model": "IdeaSense-DSV4Pro (<=2025)",
+      "n": 1978,
+      "roc_auc_pct": 59.28,
+      "clear_auc_pct": 64.32,
+      "pr_auc_pct": 38.82,
+      "balanced_acc_pct": 54.01,
+      "f1_pct": 38.86,
+      "spearman_rating": 0.2014
+    },
+    {
+      "model": "Qwen4-Max",
+      "n": 1978,
+      "roc_auc_pct": 58.18,
+      "clear_auc_pct": 61.49,
+      "pr_auc_pct": 38.19,
+      "balanced_acc_pct": 54.95,
+      "f1_pct": 40.41,
+      "spearman_rating": 0.1659
+    },
+    {
+      "model": "GPT-6.2-Astra",
+      "n": 1978,
+      "roc_auc_pct": 56.25,
+      "clear_auc_pct": 58.33,
+      "pr_auc_pct": 35.45,
+      "balanced_acc_pct": 53.51,
+      "f1_pct": 38.29,
+      "spearman_rating": 0.1231
+    },
+    {
+      "model": "Claude Opus 5.5",
+      "n": 1974,
+      "roc_auc_pct": 53.33,
+      "clear_auc_pct": 55.43,
+      "pr_auc_pct": 33.9,
+      "balanced_acc_pct": 52.76,
+      "f1_pct": 38.48,
+      "spearman_rating": 0.0702
+    }
+  ],
+  "area_21_summary": {
+    "is26_wins": 16,
+    "total_areas": 21,
+    "is26_macro_auc_pct": 66.42,
+    "gem4_macro_auc_pct": 65.19,
+    "areas": [
+      {
+        "area": "alignment, fairness, safety, privacy, and societal considerations",
+        "n": 2585,
+        "official_accept_pct": 29.36,
+        "is26_auc_pct": 63.05,
+        "gem4_auc_pct": 62.72,
+        "delta_pp": 0.33
+      },
+      {
+        "area": "applications to computer vision, audio, language, and other modalities",
+        "n": 3698,
+        "official_accept_pct": 39.56,
+        "is26_auc_pct": 66.27,
+        "gem4_auc_pct": 65.91,
+        "delta_pp": 0.36
+      },
+      {
+        "area": "applications to neuroscience & cognitive science",
+        "n": 577,
+        "official_accept_pct": 35.7,
+        "is26_auc_pct": 64.81,
+        "gem4_auc_pct": 67.47,
+        "delta_pp": -2.66
+      },
+      {
+        "area": "applications to physical sciences (physics, chemistry, biology, etc.)",
+        "n": 1584,
+        "official_accept_pct": 30.05,
+        "is26_auc_pct": 65.15,
+        "gem4_auc_pct": 63.33,
+        "delta_pp": 1.82
+      },
+      {
+        "area": "applications to robotics, autonomy, planning",
+        "n": 1554,
+        "official_accept_pct": 40.8,
+        "is26_auc_pct": 68.79,
+        "gem4_auc_pct": 66.93,
+        "delta_pp": 1.86
+      },
+      {
+        "area": "causal reasoning",
+        "n": 271,
+        "official_accept_pct": 26.57,
+        "is26_auc_pct": 72.23,
+        "gem4_auc_pct": 70.47,
+        "delta_pp": 1.76
+      },
+      {
+        "area": "datasets and benchmarks",
+        "n": 2447,
+        "official_accept_pct": 34.0,
+        "is26_auc_pct": 69.76,
+        "gem4_auc_pct": 63.53,
+        "delta_pp": 6.23
+      },
+      {
+        "area": "foundation or frontier models, including LLMs",
+        "n": 5420,
+        "official_accept_pct": 33.15,
+        "is26_auc_pct": 65.81,
+        "gem4_auc_pct": 64.05,
+        "delta_pp": 1.76
+      },
+      {
+        "area": "generative models",
+        "n": 2154,
+        "official_accept_pct": 43.13,
+        "is26_auc_pct": 65.08,
+        "gem4_auc_pct": 66.2,
+        "delta_pp": -1.11
+      },
+      {
+        "area": "infrastructure, software libraries, hardware, systems, etc.",
+        "n": 570,
+        "official_accept_pct": 32.63,
+        "is26_auc_pct": 69.74,
+        "gem4_auc_pct": 65.23,
+        "delta_pp": 4.51
+      },
+      {
+        "area": "interpretability and explainable AI",
+        "n": 1409,
+        "official_accept_pct": 26.47,
+        "is26_auc_pct": 67.98,
+        "gem4_auc_pct": 66.6,
+        "delta_pp": 1.38
+      },
+      {
+        "area": "learning on graphs and other geometries & topologies",
+        "n": 769,
+        "official_accept_pct": 30.17,
+        "is26_auc_pct": 62.68,
+        "gem4_auc_pct": 61.58,
+        "delta_pp": 1.11
+      },
+      {
+        "area": "learning on time series and dynamical systems",
+        "n": 931,
+        "official_accept_pct": 26.64,
+        "is26_auc_pct": 64.45,
+        "gem4_auc_pct": 61.75,
+        "delta_pp": 2.7
+      },
+      {
+        "area": "learning theory",
+        "n": 1162,
+        "official_accept_pct": 34.08,
+        "is26_auc_pct": 68.69,
+        "gem4_auc_pct": 67.09,
+        "delta_pp": 1.61
+      },
+      {
+        "area": "neurosymbolic & hybrid AI systems (physics-informed, logic & formal reasoning, etc.)",
+        "n": 441,
+        "official_accept_pct": 24.94,
+        "is26_auc_pct": 66.72,
+        "gem4_auc_pct": 68.09,
+        "delta_pp": -1.37
+      },
+      {
+        "area": "optimization",
+        "n": 1334,
+        "official_accept_pct": 30.88,
+        "is26_auc_pct": 64.61,
+        "gem4_auc_pct": 64.9,
+        "delta_pp": -0.29
+      },
+      {
+        "area": "other topics in machine learning (i.e., none of the above)",
+        "n": 888,
+        "official_accept_pct": 27.36,
+        "is26_auc_pct": 66.12,
+        "gem4_auc_pct": 64.97,
+        "delta_pp": 1.15
+      },
+      {
+        "area": "probabilistic methods (Bayesian methods, variational inference, sampling, UQ, etc.)",
+        "n": 737,
+        "official_accept_pct": 31.75,
+        "is26_auc_pct": 65.92,
+        "gem4_auc_pct": 63.96,
+        "delta_pp": 1.96
+      },
+      {
+        "area": "reinforcement learning",
+        "n": 1921,
+        "official_accept_pct": 31.03,
+        "is26_auc_pct": 66.06,
+        "gem4_auc_pct": 65.56,
+        "delta_pp": 0.5
+      },
+      {
+        "area": "transfer learning, meta learning, and lifelong learning",
+        "n": 869,
+        "official_accept_pct": 26.12,
+        "is26_auc_pct": 68.93,
+        "gem4_auc_pct": 64.75,
+        "delta_pp": 4.18
+      },
+      {
+        "area": "unsupervised, self-supervised, semi-supervised, and supervised representation learning",
+        "n": 1628,
+        "official_accept_pct": 28.81,
+        "is26_auc_pct": 61.89,
+        "gem4_auc_pct": 63.86,
+        "delta_pp": -1.97
+      }
+    ]
+  }
+}

@@ -16,12 +16,56 @@ Can an AI predict top-conference acceptance purely from an early-stage research 
 
 ---
 
+## Official ICLR 2027 Verification Results (Dec 17, 2026)
+
+All three pre-decision SHA-256 manifests verify **`OK`** (zero bytes modified). Matched against **`32,950`** official ICLR 2027 decisions (`10,876 Accept + 19 Conditional Accept` vs. `22,055 Reject`; **official active acceptance rate `33.07%`**, vs. our Dec-7 pre-registered `35.0%` cutoff; `272` submissions remain undecided on OpenReview):
+
+![ICLR 2027 Official Post-Decision Verification Results](assets/fig4_iclr2027_official_results.png)
+
+### 1. Full-Pool Official Results (`n = 32,950` decided papers)
+
+| Rank | Model (Result-Free Idea Cards Only) | Official ROC-AUC | Clear-Decision AUC (`Acc≥3` vs `Rej≤2`, `n=18,363`) | Extreme AUC (`≥3.5` vs `≤1.5`, `n=2,647`) | Rating $\rho$ | Top-5% Accept Rate | Bot-10% Reject Prec. | Speed |
+| :-: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **1** | **IdeaSense-27B-incl2026** *(0-Decode)* | **66.76%** | **74.23%** | **86.22%** | **+0.3533** | **59.3% (1.79×)** | **90.3%** | **~2,000×** (`0.02s`) |
+| **2** | **Gemini 4 Neon** *(Commercial CoT)* | 64.82% | 71.39% | 84.33% | +0.3075 | 54.6% (1.65×) | 88.0% | `1×` (`43.0s`) |
+| **3** | **IdeaSense-27B (`≤2025`)** *(0-Decode)* | 61.74% | 67.69% | 79.31% | +0.2543 | 47.8% (1.45×) | 84.3% | **~2,000×** (`0.02s`) |
+| **4** | **IdeaSense-DSV4Pro (`≤2025`)** *(0-Decode)* | 60.67% | 66.45% | 78.35% | +0.2354 | 48.1% (1.45×) | 84.2% | **~2,000×** (`0.02s`) |
+
+- **Statistical significance (`n = 32,949`, `B = 1,000` paired bootstrap)**: `IdeaSense-27B-incl2026` beats `Gemini 4 Neon` by **`+1.94 pp`** (`95% CI [+1.35, +2.52]`, **`p < 0.001`**) while generating **0 decode tokens** (~2,000× faster).
+- **21-Area Head-to-Head**: `IdeaSense-27B-incl2026` wins **`16 / 21`** research areas over `Gemini 4 Neon` (macro area AUC **`66.42%`** vs. `65.19%`), including `Datasets & Benchmarks` (`+6.23 pp`), `Infrastructure & Systems` (`+4.51 pp`), `Transfer / Meta Learning` (`+4.18 pp`), and `Foundation Models / LLMs` (`+1.76 pp`).
+- **Strictly Monotonic 5-Tier Calibration (`IdeaSense-27B-incl2026`)**: `Strong Accept` (`59.4%`, avg rating `2.68`) > `Accept` (`46.6%`, `2.53`) > `Weak Accept` (`40.5%`, `2.45`) > `Weak Reject` (`35.8%`, `2.38`) > `Reject` (`21.2%`, `2.15`; Bottom-20% rejection precision **`85.5%`**, Bottom-10% **`90.3%`**).
+
+### 2. Stratified 2,000-Paper 7-Model Cohort (`n = 1,978` decided)
+
+| Rank | Model | Official ROC-AUC | Clear-Decision AUC | PR-AUC | Balanced Acc | F1 | Rating $\rho$ |
+| :-: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **1** | **IdeaSense-27B-incl2026** | **65.65%** | **73.08%** | **45.56%** | **61.05%** | **48.01%** | **+0.3388** |
+| **2** | **Gemini 4 Neon** | 63.11% | 68.09% | 41.91% | 58.74% | 45.01% | +0.2722 |
+| **3** | **IdeaSense-27B (`≤2025`)** | 60.29% | 64.83% | 39.84% | 56.78% | 42.46% | +0.2118 |
+| **4** | **IdeaSense-DSV4Pro (`≤2025`)** | 59.28% | 64.32% | 38.82% | 54.01% | 38.86% | +0.2014 |
+| **5** | **Qwen4-Max** | 58.18% | 61.49% | 38.19% | 54.95% | 40.41% | +0.1659 |
+| **6** | **GPT-6.2-Astra** | 56.25% | 58.33% | 35.45% | 53.51% | 38.29% | +0.1231 |
+| **7** | **Claude Opus 5.5** (`n=1,974`) | 53.33% | 55.43% | 33.90% | 52.76% | 38.48% | +0.0702 |
+
+> Even both strict `≤2025`-only backbones (zero 2026 or 2027 papers seen) outperform `Qwen4-Max`, `GPT-6.2-Astra`, and `Claude Opus 5.5` on real ICLR 2027 decisions.
+
+```bash
+cd iclr2027_prospective
+shasum -a 256 -c SHA256SUMS.txt SHA256SUMS_2026-12-08_ADDENDUM.txt SHA256SUMS_2026-12-08_INCL2026_ADDENDUM.txt
+python3 verify_all_7_models.py --decisions-jsonl iclr2027_official_decisions_2026-12-17.jsonl.gz
+python3 evaluate_after_decision.py --decisions-jsonl iclr2027_official_decisions_2026-12-17.jsonl.gz
+```
+
+Full machine-readable audit: [`OFFICIAL_VERIFICATION_REPORT_2026-12-17.json`](iclr2027_prospective/OFFICIAL_VERIFICATION_REPORT_2026-12-17.json) · Official decisions archive: [`iclr2027_official_decisions_2026-12-17.jsonl.gz`](iclr2027_prospective/iclr2027_official_decisions_2026-12-17.jsonl.gz).
+
+---
+
 ## Inputs & Outputs
 
 **Input**: Every model saw the exact same **result-free 6-section Idea Card** (Question, Prior Shortcoming, Core Hypothesis, Method, Validation Plan, Risks) — zero empirical numbers and zero review data.
 
 <details>
-<summary>Example 1 | LLMs (<code>Dmtlofg7tK</code>): <em>Efficient Training of Linear Transformers with Block-diagonal Gates</em> — <code>Strong Accept</code> (#1,155)</summary>
+<summary>Example 1 | LLMs (<code>Dmtlofg7tK</code>): <em>Efficient Training of Linear Transformers with Block-diagonal Gates</em> — Predicted <code>Strong Accept</code> (#351 / #1,155) → <strong>Official: Accept (avg 3.00) ✅</strong></summary>
 
 `IdeaSense-27B`: **Accept** (#1,155) · `DSV4Pro`: **Accept** (#1,937) · `Gemini 4N`: **Accept** (0.6425) · `Qwen4-Max`: **Accept** (0.3862) · `GPT-6.2`: **Accept** (0.3648) · `Claude 5.5`: **Reject** (0.2850)
 
@@ -48,7 +92,7 @@ The hierarchical tiling may introduce overhead or numerical issues; Kronecker-fa
 </details>
 
 <details>
-<summary>Example 2 | Interpretability (<code>QXtsuHbshS</code>): <em>Beyond the Lattice: A Graded Representation Hypothesis for LLM Concept Hierarchies</em> — <code>Borderline</code> (#17,162)</summary>
+<summary>Example 2 | Interpretability (<code>QXtsuHbshS</code>): <em>Beyond the Lattice: A Graded Representation Hypothesis for LLM Concept Hierarchies</em> — Predicted <code>Weak Reject</code> (#16,683 / #17,162) → <strong>Official: Reject (avg 2.00) ✅</strong></summary>
 
 `IdeaSense-27B`: **Reject** (#17,162) · `DSV4Pro`: **Reject** (#22,221) · `Gemini 4N`: **Reject** (0.4250) · `Qwen4-Max`: **Reject** (0.3320) · `GPT-6.2`: **Accept** (0.3684) · `Claude 5.5`: **Accept** (0.3200)
 
@@ -75,7 +119,7 @@ The linear grading may hold only approximately and could fail on multi-inheritan
 </details>
 
 <details>
-<summary>Example 3 | Reinforcement Learning (<code>0eZPOQ9T5r</code>): <em>GA²E: Gradient-Aligned Generalized Advantage Estimation for Adaptive λ Selection</em> — <code>Reject</code> (#27,969)</summary>
+<summary>Example 3 | Reinforcement Learning (<code>0eZPOQ9T5r</code>): <em>GA²E: Gradient-Aligned Generalized Advantage Estimation for Adaptive λ Selection</em> — Predicted <code>Reject</code> (#21,350 / #27,969) → <strong>Official: Reject (avg 1.00) ✅</strong></summary>
 
 `IdeaSense-27B`: **Reject** (#27,969) · `DSV4Pro`: **Reject** (#28,228) · `Gemini 4N`: **Reject** (0.2940) · `Qwen4-Max`: **Reject** (0.2613) · `GPT-6.2`: **Reject** (0.2847) · `Claude 5.5`: **Accept** (0.3500)
 
@@ -182,6 +226,7 @@ python3 evaluate_after_decision.py --decisions-jsonl <official.jsonl>  # Compute
 - [`predictions_cohort_2000.csv`](iclr2027_prospective/predictions_cohort_2000.csv) & [`iclr2027_benchmark_cohort_all_models.jsonl`](iclr2027_prospective/iclr2027_benchmark_cohort_all_models.jsonl): Stratified `n=2,000` 6-model cohort
 - [`predictions_gemini4neon_all33k.csv`](iclr2027_prospective/predictions_gemini4neon_all33k.csv) / [`jsonl.gz`](iclr2027_prospective/iclr2027_gemini4neon_all33k_predictions.jsonl.gz) / [`summary.json`](iclr2027_prospective/gemini4neon_33k_summary.json): `Gemini 4 Neon` full 33k (`33,221/33,222`)
 - [`predictions_ideasense_incl2026_all33k.csv`](iclr2027_prospective/predictions_ideasense_incl2026_all33k.csv) / [`jsonl.gz`](iclr2027_prospective/iclr2027_ideasense_incl2026_predictions.jsonl.gz) / [`summary.json`](iclr2027_prospective/ideasense_incl2026_summary.json): `IdeaSense-27B-incl2026` full 33k
+- [`iclr2027_official_decisions_2026-12-17.jsonl.gz`](iclr2027_prospective/iclr2027_official_decisions_2026-12-17.jsonl.gz) & [`OFFICIAL_VERIFICATION_REPORT_2026-12-17.json`](iclr2027_prospective/OFFICIAL_VERIFICATION_REPORT_2026-12-17.json) & [`verify_all_7_models.py`](iclr2027_prospective/verify_all_7_models.py): Official Dec-17 post-decision audit (`n=32,950`)
 - [`MANIFEST.json`](iclr2027_prospective/MANIFEST.json) & Checksums: [`SHA256SUMS.txt`](iclr2027_prospective/SHA256SUMS.txt) · [`ADDENDUM`](iclr2027_prospective/SHA256SUMS_2026-12-08_ADDENDUM.txt) · [`INCL2026`](iclr2027_prospective/SHA256SUMS_2026-12-08_INCL2026_ADDENDUM.txt)
 - Technical note: `IdeaSense-27B` uses a single forward pass with 0 generated tokens; on `TF-Cont-Macro-4` it scores `66.03%`, statistically equivalent (`±3.0 pp` TOST, `p=0.0339`) to `Gemini 4 Neon` (`65.98%`); card archive hash `26724ef4...`. Paper & code coming soon.
 

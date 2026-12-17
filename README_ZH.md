@@ -16,12 +16,56 @@
 
 ---
 
+## 🏆 ICLR 2027 放榜官方实盘验真成绩（2026-12-17）
+
+全部三份放榜前 SHA-256 封存清单校验 **`100% OK`**（一字节未改）。将封存预测与全量 **`32,950`** 篇官方正式裁决对照（`10,876 Accept + 19 Conditional Accept` 录用、`22,055 Reject` 拒稿；**官方真实录用率 `33.07%`**，与我们 12 月 7 日事前设定的 `35.0%` 线几乎严丝合缝；另有 `272` 篇 OpenReview 暂未挂出 Decision）：
+
+![ICLR 2027 放榜官方实盘验真战报](assets/fig4_iclr2027_official_results.png)
+
+### 1. 全量 32,950 篇官方正式裁决总榜
+
+| 排名 | 模型（盲看剥离实验结果的 Idea 卡） | **官方 ROC-AUC** | 清晰集 AUC (`Acc≥3` vs `Rej≤2`, `n=18,363`) | 极端集 AUC (`≥3.5` vs `≤1.5`, `n=2,647`) | 评审分 $\rho$ | Top-5% 真实录用率 | Bot-10% 真实拒稿率 | 推理速度 |
+| :-: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **1** | **IdeaSense-27B-incl2026** *(零解码)* | **66.76%** | **74.23%** | **86.22%** | **+0.3533** | **59.3% (1.79×)** | **90.3%** | **快 ~2,000×** (`0.02s`) |
+| **2** | **Gemini 4 Neon** *(商业旗舰 CoT)* | 64.82% | 71.39% | 84.33% | +0.3075 | 54.6% (1.65×) | 88.0% | `1×` (`43.0s`) |
+| **3** | **IdeaSense-27B (`≤2025`)** *(零解码)* | 61.74% | 67.69% | 79.31% | +0.2543 | 47.8% (1.45×) | 84.3% | **快 ~2,000×** (`0.02s`) |
+| **4** | **IdeaSense-DSV4Pro (`≤2025`)** *(零解码)* | 60.67% | 66.45% | 78.35% | +0.2354 | 48.1% (1.45×) | 84.2% | **快 ~2,000×** (`0.02s`) |
+
+- **显著性检验（`n = 32,949`, `B = 1,000` 配对自助法）**：`IdeaSense-27B-incl2026` 显著击败 `Gemini 4 Neon` **`+1.94 pp`**（`95% CI [+1.35, +2.52]`，**`p < 0.001`**），同时 **0 生成 Token**、速度快约 **2,000 倍**。
+- **21 个细分研究领域单挑**：`IdeaSense-27B-incl2026` 以 **`16 / 21`** 胜出 `Gemini 4 Neon`（宏平均领域 AUC **`66.42%`** vs. `65.19%`），其中 `Datasets & Benchmarks`（`+6.23 pp`）、`Infrastructure & Systems`（`+4.51 pp`）、`Transfer / Meta Learning`（`+4.18 pp`）、`LLMs / Foundation Models`（`+1.76 pp`）均显著占优。
+- **5 档预测官方录用率严格单调递减（`IdeaSense-27B-incl2026`）**：`Strong Accept`（**`59.4%`**，评审均分 `2.68`）> `Accept`（`46.6%`，`2.53`）> `Weak Accept`（`40.5%`，`2.45`）> `Weak Reject`（`35.8%`，`2.38`）> `Reject`（**`21.2%`**，`2.15`；最底 20% 拒稿精度 **`85.5%`**、最底 10% **`90.3%`**）。
+
+### 2. 2,000 篇 7 大模型同台抽样队列官方实盘（`n = 1,978` 已出决定）
+
+| 排名 | 模型 | **官方 ROC-AUC** | 清晰集 AUC | PR-AUC | 平衡准确率 | F1 | 评审分 $\rho$ |
+| :-: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **1** | **IdeaSense-27B-incl2026** | **65.65%** | **73.08%** | **45.56%** | **61.05%** | **48.01%** | **+0.3388** |
+| **2** | **Gemini 4 Neon** | 63.11% | 68.09% | 41.91% | 58.74% | 45.01% | +0.2722 |
+| **3** | **IdeaSense-27B (`≤2025`)** | 60.29% | 64.83% | 39.84% | 56.78% | 42.46% | +0.2118 |
+| **4** | **IdeaSense-DSV4Pro (`≤2025`)** | 59.28% | 64.32% | 38.82% | 54.01% | 38.86% | +0.2014 |
+| **5** | **Qwen4-Max** | 58.18% | 61.49% | 38.19% | 54.95% | 40.41% | +0.1659 |
+| **6** | **GPT-6.2-Astra** | 56.25% | 58.33% | 35.45% | 53.51% | 38.29% | +0.1231 |
+| **7** | **Claude Opus 5.5** (`n=1,974`) | 53.33% | 55.43% | 33.90% | 52.76% | 38.48% | +0.0702 |
+
+> 即使两套严格仅用 `≤2025` 数据训练的旧底座（未见过任何 2026 / 2027 论文），也在真实 ICLR 2027 放榜上全面赢过了 `Qwen4-Max`、`GPT-6.2-Astra` 和 `Claude Opus 5.5`。
+
+```bash
+cd iclr2027_prospective
+shasum -a 256 -c SHA256SUMS.txt SHA256SUMS_2026-12-08_ADDENDUM.txt SHA256SUMS_2026-12-08_INCL2026_ADDENDUM.txt
+python3 verify_all_7_models.py --decisions-jsonl iclr2027_official_decisions_2026-12-17.jsonl.gz
+python3 evaluate_after_decision.py --decisions-jsonl iclr2027_official_decisions_2026-12-17.jsonl.gz
+```
+
+完整机读验真报告：[`OFFICIAL_VERIFICATION_REPORT_2026-12-17.json`](iclr2027_prospective/OFFICIAL_VERIFICATION_REPORT_2026-12-17.json) · 官方决定压缩表：[`iclr2027_official_decisions_2026-12-17.jsonl.gz`](iclr2027_prospective/iclr2027_official_decisions_2026-12-17.jsonl.gz)。
+
+---
+
 ## 输入与输出
 
 **输入**：所有模型看到同一份去掉实验数据的 **6 段式 Idea 卡**（研究问题、现有不足、核心假设、方法思路、验证计划、潜在局限），不含任何实验数字或审稿信息。
 
 <details>
-<summary>范例 1｜大模型（<code>Dmtlofg7tK</code>）：<em>Efficient Training of Linear Transformers with Block-diagonal Gates</em> — <code>Strong Accept</code> (#1,155)</summary>
+<summary>范例 1｜大模型（<code>Dmtlofg7tK</code>）：<em>Efficient Training of Linear Transformers with Block-diagonal Gates</em> — 预测 <code>Strong Accept</code> (#351 / #1,155) → <strong>官方放榜：Accept（均分 3.00）✅</strong></summary>
 
 `IdeaSense-27B`: **Accept** (#1,155) · `DSV4Pro`: **Accept** (#1,937) · `Gemini 4N`: **Accept** (0.6425) · `Qwen4-Max`: **Accept** (0.3862) · `GPT-6.2`: **Accept** (0.3648) · `Claude 5.5`: **Reject** (0.2850)
 
@@ -48,7 +92,7 @@ The hierarchical tiling may introduce overhead or numerical issues; Kronecker-fa
 </details>
 
 <details>
-<summary>范例 2｜可解释性（<code>QXtsuHbshS</code>）：<em>Beyond the Lattice: A Graded Representation Hypothesis for LLM Concept Hierarchies</em> — <code>Borderline</code> (#17,162)</summary>
+<summary>范例 2｜可解释性（<code>QXtsuHbshS</code>）：<em>Beyond the Lattice: A Graded Representation Hypothesis for LLM Concept Hierarchies</em> — 预测 <code>Weak Reject</code> (#16,683 / #17,162) → <strong>官方放榜：Reject（均分 2.00）✅</strong></summary>
 
 `IdeaSense-27B`: **Reject** (#17,162) · `DSV4Pro`: **Reject** (#22,221) · `Gemini 4N`: **Reject** (0.4250) · `Qwen4-Max`: **Reject** (0.3320) · `GPT-6.2`: **Accept** (0.3684) · `Claude 5.5`: **Accept** (0.3200)
 
@@ -75,7 +119,7 @@ The linear grading may hold only approximately and could fail on multi-inheritan
 </details>
 
 <details>
-<summary>范例 3｜强化学习（<code>0eZPOQ9T5r</code>）：<em>GA²E: Gradient-Aligned Generalized Advantage Estimation for Adaptive λ Selection</em> — <code>Reject</code> (#27,969)</summary>
+<summary>范例 3｜强化学习（<code>0eZPOQ9T5r</code>）：<em>GA²E: Gradient-Aligned Generalized Advantage Estimation for Adaptive λ Selection</em> — 预测 <code>Reject</code> (#21,350 / #27,969) → <strong>官方放榜：Reject（均分 1.00）✅</strong></summary>
 
 `IdeaSense-27B`: **Reject** (#27,969) · `DSV4Pro`: **Reject** (#28,228) · `Gemini 4N`: **Reject** (0.2940) · `Qwen4-Max`: **Reject** (0.2613) · `GPT-6.2`: **Reject** (0.2847) · `Claude 5.5`: **Accept** (0.3500)
 
@@ -182,6 +226,7 @@ python3 evaluate_after_decision.py --decisions-jsonl <官方放榜.jsonl>     # 
 - [`predictions_cohort_2000.csv`](iclr2027_prospective/predictions_cohort_2000.csv) & [`iclr2027_benchmark_cohort_all_models.jsonl`](iclr2027_prospective/iclr2027_benchmark_cohort_all_models.jsonl)：2,000 篇 6 模型并排对比
 - [`predictions_gemini4neon_all33k.csv`](iclr2027_prospective/predictions_gemini4neon_all33k.csv) / [`jsonl.gz`](iclr2027_prospective/iclr2027_gemini4neon_all33k_predictions.jsonl.gz) / [`summary.json`](iclr2027_prospective/gemini4neon_33k_summary.json)：`Gemini 4 Neon` 全量 33k（`33,221/33,222`）
 - [`predictions_ideasense_incl2026_all33k.csv`](iclr2027_prospective/predictions_ideasense_incl2026_all33k.csv) / [`jsonl.gz`](iclr2027_prospective/iclr2027_ideasense_incl2026_predictions.jsonl.gz) / [`summary.json`](iclr2027_prospective/ideasense_incl2026_summary.json)：`IdeaSense-27B-incl2026` 全量 33k
+- [`iclr2027_official_decisions_2026-12-17.jsonl.gz`](iclr2027_prospective/iclr2027_official_decisions_2026-12-17.jsonl.gz)、[`OFFICIAL_VERIFICATION_REPORT_2026-12-17.json`](iclr2027_prospective/OFFICIAL_VERIFICATION_REPORT_2026-12-17.json) 与 [`verify_all_7_models.py`](iclr2027_prospective/verify_all_7_models.py)：12 月 17 日全量 `32,950` 篇官方放榜验真数据与一键复现脚本
 - [`MANIFEST.json`](iclr2027_prospective/MANIFEST.json) & 校验指纹：[`SHA256SUMS.txt`](iclr2027_prospective/SHA256SUMS.txt) · [`ADDENDUM`](iclr2027_prospective/SHA256SUMS_2026-12-08_ADDENDUM.txt) · [`INCL2026`](iclr2027_prospective/SHA256SUMS_2026-12-08_INCL2026_ADDENDUM.txt)
 - 技术备注：`IdeaSense-27B` 采用单次前向计算（0 输出 token）；在 2026 四基准连续综合榜单（`TF-Cont-Macro-4`）均分 `66.03%`，与 `Gemini 4 Neon`（`65.98%`）在 `±3.0 pp` 内通过 TOST 等效检验（`p=0.0339`）；卡库哈希 `26724ef4...`。完整论文与代码随后开源。
 

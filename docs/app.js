@@ -4,10 +4,10 @@
       brandSub: "ICLR 2027 事前预测查询",
       aboutBtn: "封存说明与领域",
       loadingStatus: "加载索引中…",
-      readyStatus: "已封存 · 33,222 篇",
+      readyStatus: "已放榜验真 · 32,950 篇",
       errorStatus: "索引加载失败",
       heroTitle: "查一查你的 ICLR 2027 论文",
-      heroSub: "放榜前 SHA-256 封存 · 不看实验结果，仅凭 6 段式想法卡由 4 套全量模型盲评",
+      heroSub: "放榜前 9 天 SHA-256 封存 · 32,950 篇官方放榜验真：自研 27B 66.76% AUC 稳压 4 大闭源旗舰",
       searchPlaceholder: "输入 OpenReview ID（如 Dmtlofg7tK）、投稿编号或标题关键词…",
       tryLabel: "示例：",
       randomLink: "随机一篇",
@@ -33,9 +33,16 @@
       sub_gem: "全量 33k 商业旗舰",
       sub_is25: "≤2025 基准",
       sub_dsv: "≤2025 第二底座",
-      modalTitle: "封存说明与 21 领域概览",
+      modalTitle: "放榜验真、封存说明与 21 领域",
+      officialSecTitle: "ICLR 2027 放榜官方实盘验真（2026-12-17）",
+      officialSecBody: "全量匹配 32,950 篇官方正式裁决（官方录用率 33.07%），事前 SHA-256 封存 100% 校验通过：IdeaSense-27B-incl2026 达 66.76% ROC-AUC（清晰集 74.23%），显著击败 Gemini 4 Neon（64.82%，+1.94 pp，p < 0.001），21 领域赢下 16 个；2,000 篇 7 模型同台稳居第 1（65.65% vs Neon 63.11% / Qwen4 58.18% / GPT-6.2 56.25% / Claude 5.5 53.33%）。",
       sealSecTitle: "放榜前独立封存（可本地验真）",
       sealSecBody: "所有预测均于 2026 年 12 月 16 日官方放榜前锁定并通过 SHA-256 公开存证，仓库内不含任何实验结果或评审信息：",
+      officialAcceptFmt: (rm) => rm !== null ? `官方 Accept · 均分 ${rm.toFixed(2)}` : "官方 Accept",
+      officialRejectFmt: (rm) => rm !== null ? `官方 Reject · 均分 ${rm.toFixed(2)}` : "官方 Reject",
+      officialShortAcc: "实盘 Accept",
+      officialShortRej: "实盘 Reject",
+      officialPending: "官方待公布",
       modelsSecTitle: "4 套全量模型与切分口径",
       modelsSecBody: "为消除各模型打分松紧差异，统一按各自在审池前 35%（约占总投稿 27.2%）划为录用、后 65% 为拒稿（底层封存排名与 35% 切分线完全不变）。界面细分展示 5 档：前 5% 为 Strong Accept、5%–25% 为 Accept、25%–35% 为 Weak Accept（偏录用）、35%–55% 为 Weak Reject（偏拒稿）、后 45% 为 Reject。",
       tracksSecTitle: "按 21 个研究领域浏览（点击任意一行筛选）",
@@ -46,10 +53,10 @@
       brandSub: "ICLR 2027 Pre-Decision Lookup",
       aboutBtn: "Seals & Tracks",
       loadingStatus: "Loading index…",
-      readyStatus: "Sealed · 33,222 papers",
+      readyStatus: "Verified · 32,950 decided",
       errorStatus: "Load failed",
       heroTitle: "Look Up Your ICLR 2027 Submission",
-      heroSub: "SHA-256 sealed ahead of Dec 16 decisions · 4 full-pool models scoring result-free 6-section Idea Cards",
+      heroSub: "SHA-256 sealed 9 days pre-decision · Verified on 32,950 official decisions: IdeaSense-27B 66.76% AUC (#1 across 7 models)",
       searchPlaceholder: "Enter OpenReview ID (e.g. Dmtlofg7tK), paper #, or title keywords…",
       tryLabel: "Examples:",
       randomLink: "Random paper",
@@ -75,9 +82,16 @@
       sub_gem: "Full-33k commercial flagship",
       sub_is25: "≤2025 base seal",
       sub_dsv: "≤2025 second backbone",
-      modalTitle: "Pre-Decision Seals & 21 Tracks",
+      modalTitle: "Official Audit, Seals & 21 Tracks",
+      officialSecTitle: "Official ICLR 2027 Post-Decision Audit (Dec 17, 2026)",
+      officialSecBody: "Matched 32,950 official decisions (33.07% accept rate) with all pre-decision SHA-256 seals verified OK: IdeaSense-27B-incl2026 leads at 66.76% ROC-AUC (74.23% clear subset), beating Gemini 4 Neon (64.82%, +1.94 pp, p < 0.001) in 16/21 areas while running ~2,000x faster; #1 across all 7 models in the 2,000-paper cohort (65.65% vs Neon 63.11% / Qwen4 58.18% / GPT-6.2 56.25% / Claude 5.5 53.33%).",
       sealSecTitle: "Timestamped SHA-256 Seals (Independently Verifiable)",
       sealSecBody: "Every prediction was publicly sealed before Dec 16, 2026 official decisions with zero experimental outcomes or review scores:",
+      officialAcceptFmt: (rm) => rm !== null ? `Official Accept · avg ${rm.toFixed(2)}` : "Official Accept",
+      officialRejectFmt: (rm) => rm !== null ? `Official Reject · avg ${rm.toFixed(2)}` : "Official Reject",
+      officialShortAcc: "Actual Accept",
+      officialShortRej: "Actual Reject",
+      officialPending: "Decision Pending",
       modelsSecTitle: "4 Full-Pool Models & Symmetric Cutoff",
       modelsSecBody: "To remove calibration offsets, every model uses its own Top 35% active rank (~27.2% of total submissions) as Accept and Bottom 65% as Reject (sealed ranks and the 35% cutoff are unchanged): Strong Accept (Top 5%), Accept (5–25%), Weak Accept (25–35%, Accept-leaning), Weak Reject (35–55%, Reject-leaning), Reject (Bottom 45%).",
       tracksSecTitle: "Browse All 21 Primary Areas (click any row to filter)",
@@ -159,9 +173,12 @@
   }
 
   function renderRowItem(r) {
-    const [fid, num, title, areaIdx, , , v26] = r;
+    const [fid, num, title, areaIdx, , , v26, , truth] = r;
     const isSel = fid === selectedForum ? "selected" : "";
     const tier = displayTier(v26[3], v26[0], DB.rows.length);
+    const officialBadge = truth
+      ? `<span class="mini-badge ${truth[0] ? "badge-official-accept" : "badge-official-reject"}">${esc(truth[0] ? t("officialShortAcc") : t("officialShortRej"))}</span>`
+      : "";
     return `
       <div class="hist-row ${isSel}" data-forum="${esc(fid)}">
         <div class="hist-row-left">
@@ -171,6 +188,7 @@
         <div class="hist-row-right mono">
           <span>#${v26[0].toLocaleString()}</span>
           <span class="mini-badge ${tier.cls}">${esc(tier.label)}</span>
+          ${officialBadge}
         </div>
       </div>
     `;
@@ -240,7 +258,7 @@
     const row = byForum.get(forum);
     if (!row) return;
     selectedForum = forum;
-    const [fid, num, title, areaIdx, v25, vdsv, v26, vgem] = row;
+    const [fid, num, title, areaIdx, v25, vdsv, v26, vgem, truth] = row;
     const areaName = DB.areas[areaIdx];
     const areaTotal = DB.area_totals[areaIdx];
     const totalN = DB.rows.length;
@@ -263,13 +281,19 @@
     if (vgem) { validCnt = 4; if (vgem[3] <= 1) accCnt++; }
 
     const primaryTier = displayTier(v26[3], v26[0], totalN);
+    const officialPill = truth
+      ? `<span class="badge ${truth[0] ? "badge-official-accept" : "badge-official-reject"}">${esc(truth[0] ? I18N[lang].officialAcceptFmt(truth[1]) : I18N[lang].officialRejectFmt(truth[1]))}</span>`
+      : `<span class="badge badge-reject">${esc(t("officialPending"))}</span>`;
     $("verdictStrip").innerHTML = `
       <div>
         <div class="verdict-num">${esc(topPctStr(v26[2], areaTotal))}</div>
         <div class="verdict-cap">${esc(I18N[lang].verdictCapFmt(v26[2], areaTotal, v26[0], totalN))}</div>
       </div>
       <div class="verdict-right">
-        <span class="badge ${primaryTier.cls}">${esc(primaryTier.label)}</span>
+        <div class="verdict-badges">
+          <span class="badge ${primaryTier.cls}">${esc(primaryTier.label)}</span>
+          ${officialPill}
+        </div>
         <span class="verdict-consensus">${esc(I18N[lang].consensusFmt(accCnt, validCnt))}</span>
       </div>
     `;
